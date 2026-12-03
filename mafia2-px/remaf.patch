@@ -1,5 +1,5 @@
 diff --git a/app/build.gradle b/app/build.gradle
-index 24c6d72..90cc320 100644
+index 24c6d72..bc6fae7 100644
 --- a/app/build.gradle
 +++ b/app/build.gradle
 @@ -55,7 +55,7 @@ tasks.register("downloadImageFS") {
@@ -17,8 +17,8 @@ index 24c6d72..90cc320 100644
          //     for it and takes head -1; a comment match feeds jq an empty value and the job dies.
 -        versionCode 111
 -        versionName "3.3.1"
-+        versionCode 1
-+        versionName "1.0.0"
++        versionCode 2
++        versionName "1.1.0"
          testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
  
          externalNativeBuild {
@@ -85,10 +85,10 @@ index c3c1ba6..05059ff 100644
                  <category android:name="android.intent.category.LAUNCHER"/>
 diff --git a/app/src/main/java/com/rommy/remaf/RemafActivity.kt b/app/src/main/java/com/rommy/remaf/RemafActivity.kt
 new file mode 100644
-index 0000000..324d7db
+index 0000000..486234f
 --- /dev/null
 +++ b/app/src/main/java/com/rommy/remaf/RemafActivity.kt
-@@ -0,0 +1,571 @@
+@@ -0,0 +1,753 @@
 +package com.rommy.remaf
 +
 +import android.content.Intent
@@ -104,13 +104,19 @@ index 0000000..324d7db
 +import androidx.activity.result.contract.ActivityResultContracts
 +import androidx.appcompat.app.AppCompatActivity
 +import androidx.compose.animation.AnimatedContent
++import androidx.compose.animation.animateColorAsState
 +import androidx.compose.animation.core.*
++import androidx.compose.animation.fadeIn
++import androidx.compose.animation.fadeOut
++import androidx.compose.animation.togetherWith
 +import androidx.compose.foundation.*
 +import androidx.compose.foundation.interaction.MutableInteractionSource
 +import androidx.compose.foundation.interaction.collectIsPressedAsState
 +import androidx.compose.foundation.layout.*
 +import androidx.compose.foundation.shape.CircleShape
 +import androidx.compose.foundation.shape.RoundedCornerShape
++import androidx.compose.material.icons.Icons
++import androidx.compose.material.icons.rounded.*
 +import androidx.compose.material3.*
 +import androidx.compose.runtime.*
 +import androidx.compose.runtime.saveable.rememberSaveable
@@ -120,10 +126,13 @@ index 0000000..324d7db
 +import androidx.compose.ui.draw.drawBehind
 +import androidx.compose.ui.draw.scale
 +import androidx.compose.ui.geometry.Offset
++import androidx.compose.ui.geometry.Size
 +import androidx.compose.ui.graphics.Brush
 +import androidx.compose.ui.graphics.Color
-+import androidx.compose.ui.graphics.drawscope.Stroke
++import androidx.compose.ui.graphics.drawscope.DrawScope
++import androidx.compose.ui.graphics.vector.ImageVector
 +import androidx.compose.ui.platform.LocalContext
++import androidx.compose.ui.text.TextStyle
 +import androidx.compose.ui.text.font.FontFamily
 +import androidx.compose.ui.text.font.FontWeight
 +import androidx.compose.ui.text.style.TextAlign
@@ -136,7 +145,6 @@ index 0000000..324d7db
 +import androidx.lifecycle.lifecycleScope
 +import com.winlator.star.ControlsEditorActivity
 +import com.winlator.star.MainActivity
-+import com.winlator.star.container.ContainerManager
 +import com.winlator.star.inputcontrols.InputControlsManager
 +import com.winlator.star.ui.theme.AppThemeState
 +import com.winlator.star.xenvironment.ImageFsInstaller
@@ -146,18 +154,25 @@ index 0000000..324d7db
 +import kotlinx.coroutines.withContext
 +import java.io.File
 +import kotlin.coroutines.resume
++import kotlin.random.Random
 +
-+// ---- palette: 1940s-50s Empire Bay, gold leaf on smoked glass ----------------------------------
-+private val Ink = Color(0xFF0E0B09)
-+private val Smoke = Color(0xFF1B1511)
-+private val Card = Color(0xFF221A14)
-+private val CardHi = Color(0xFF2C221A)
-+private val Gold = Color(0xFFD6AC5C)
-+private val GoldDim = Color(0xFF8E6E39)
-+private val Cream = Color(0xFFEDE3D1)
-+private val Muted = Color(0xFFA6978A)
-+private val Blood = Color(0xFFB0413E)
-+private val Serif = FontFamily.Serif
++// ---- palette: Empire Bay at night — ink sky, sodium-lamp amber, gold leaf ---------------------
++internal val Ink = Color(0xFF0B0A0C)
++internal val Night = Color(0xFF12131A)
++internal val Glass = Color(0xE6141217)
++internal val Card = Color(0xFF1D1A1E)
++internal val CardHi = Color(0xFF2A2427)
++internal val Gold = Color(0xFFE0B65E)
++internal val GoldLight = Color(0xFFF6DCA0)
++internal val GoldDim = Color(0xFF8A6C3A)
++internal val Cream = Color(0xFFF1E8D8)
++internal val Muted = Color(0xFF9C9389)
++internal val Blood = Color(0xFFC2453F)
++internal val Serif = FontFamily.Serif
++/** Robolectric screenshots: infinite animations would never let the test clock settle. */
++internal val StaticUi = android.os.Build.FINGERPRINT == "robolectric"
++
++internal val GoldBrush get() = Brush.verticalGradient(listOf(GoldLight, Gold, Color(0xFFB0843A)))
 +
 +class RemafActivity : AppCompatActivity() {
 +
@@ -169,12 +184,16 @@ index 0000000..324d7db
 +        AppThemeState.init(this)
 +        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 +        WindowCompat.setDecorFitsSystemWindows(window, false)
++        if (Build.VERSION.SDK_INT >= 28) window.attributes.layoutInDisplayCutoutMode =
++            WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
 +        WindowInsetsControllerCompat(window, window.decorView).apply {
 +            hide(WindowInsetsCompat.Type.systemBars())
 +            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
 +        }
 +        File(com.winlator.star.SettingsFragment.DEFAULT_WINLATOR_PATH).mkdirs()
-+        setContent { MaterialTheme(colorScheme = darkColorScheme(primary = Gold, background = Ink, surface = Card)) { RemafApp(this, prefs) } }
++        setContent { MaterialTheme(colorScheme = darkColorScheme(primary = Gold, background = Ink, surface = Card)) {
++            RemafApp(this, prefs, runCatching { Page.valueOf(intent.getStringExtra("remaf_page") ?: "HOME") }.getOrDefault(Page.HOME))
++        } }
 +    }
 +
 +    fun hasFilesAccess(): Boolean =
@@ -188,7 +207,7 @@ index 0000000..324d7db
 +        } else requestPermissions(arrayOf(android.Manifest.permission.READ_EXTERNAL_STORAGE, android.Manifest.permission.WRITE_EXTERNAL_STORAGE), 1)
 +    }
 +
-+    /** Unpacks the downloaded system image. Suspends until it is done. */
++    /** Unpacks the downloaded base files. Suspends until it is done. */
 +    suspend fun installImageFs(onProgress: (Int) -> Unit): Boolean = withContext(Dispatchers.Main) {
 +        suspendCancellableCoroutine { cont ->
 +            ImageFsInstaller.installFromAssetsWithCallback(this@RemafActivity, { p -> onProgress(p) }) {
@@ -199,7 +218,13 @@ index 0000000..324d7db
 +}
 +
 +// ---- state -----------------------------------------------------------------------------------
-+private enum class Tab(val title: String) { GRAPHICS("Графика"), CONTROLS("Управление"), ENGINE("Движок"), GAME("Игра"), ABOUT("О проекте") }
++internal enum class Page(val title: String, val subtitle: String, val icon: ImageVector) {
++    HOME("Главная", "", Icons.Rounded.Home),
++    GRAPHICS("Графика", "Качество картинки и плавность", Icons.Rounded.Tune),
++    CONTROLS("Управление", "Раскладки и редактор кнопок", Icons.Rounded.SportsEsports),
++    GAME("Игра", "Где лежит Mafia II", Icons.Rounded.FolderOpen),
++    ABOUT("О лаунчере", "Версия, автор, лицензии", Icons.Rounded.Info),
++}
 +
 +private class SetupState {
 +    var running by mutableStateOf(false)
@@ -210,17 +235,16 @@ index 0000000..324d7db
 +}
 +
 +@Composable
-+private fun RemafApp(act: RemafActivity, prefs: RemafPrefs) {
++internal fun RemafApp(act: RemafActivity, prefs: RemafPrefs, startPage: Page = Page.HOME) {
 +    val ctx = LocalContext.current
-+    val scope = rememberCoroutineScope()
 +    val dev = remember { RemafDevice.get(ctx) }
 +    var refresh by remember { mutableIntStateOf(0) }
 +    var filesAccess by remember { mutableStateOf(act.hasFilesAccess()) }
 +    val setup = remember { SetupState() }
 +    var launching by remember { mutableStateOf(false) }
 +    var toast by remember { mutableStateOf<String?>(null) }
++    var page by rememberSaveable { mutableStateOf(startPage) }
 +
-+    // re-check permission / readiness whenever we come back to the screen
 +    DisposableEffect(Unit) {
 +        val obs = androidx.lifecycle.LifecycleEventObserver { _, e ->
 +            if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) { filesAccess = act.hasFilesAccess(); refresh++ }
@@ -231,9 +255,10 @@ index 0000000..324d7db
 +
 +    val engine = RemafSetup.engine(prefs.engine)
 +    val ready by produceState(initialValue = prefs.setupDone, refresh, setup.running) {
-+        value = withContext(Dispatchers.IO) {
-+            RemafSetup.imageFsReady(ctx) && RemafSetup.systemDownloadsReady(ctx) && RemafSetup.installedEngine(ctx, engine) != null
-+        }
++        value = withContext(Dispatchers.IO) { runCatching { RemafSetup.isInstalled(ctx, RemafSetup.engine(prefs.engine)) }.getOrDefault(false) }
++    }
++    val missingMb by produceState(initialValue = 0L, refresh, setup.running) {
++        value = withContext(Dispatchers.IO) { runCatching { RemafSetup.missingDownloadBytes(ctx, RemafSetup.engine(prefs.engine)) / 1_048_576 }.getOrDefault(0L) }
 +    }
 +    val exe by produceState<File?>(initialValue = null, refresh, filesAccess) {
 +        value = withContext(Dispatchers.IO) {
@@ -244,43 +269,43 @@ index 0000000..324d7db
 +
 +    fun runSetup() {
 +        if (setup.running) return
-+        setup.running = true; setup.error = null
++        setup.running = true; setup.error = null; setup.progress = 0f
 +        act.lifecycleScope.launch {
 +            try {
 +                val eng = RemafSetup.engine(prefs.engine)
 +                val needed = withContext(Dispatchers.IO) { RemafSetup.missingDownloadBytes(ctx, eng) }
 +                if (RemafSetup.freeSpaceBytes(ctx) < needed + 1_500_000_000L)
-+                    throw java.io.IOException("Недостаточно места: нужно ~${(needed + 1_500_000_000L) / 1_000_000} МБ свободно")
++                    throw java.io.IOException("Недостаточно места: освободите ~${(needed + 1_500_000_000L) / 1_000_000} МБ")
 +                val fsReady = withContext(Dispatchers.IO) { RemafSetup.imageFsReady(ctx) }
 +                val list = RemafSetup.SYSTEM_PAYLOADS.filter { !(it.asset == RemafSetup.IMAGEFS && fsReady) } +
 +                    (if (withContext(Dispatchers.IO) { RemafSetup.installedEngine(ctx, eng) } == null) listOf(eng.payload) else emptyList())
 +                val total = list.sumOf { it.size }.coerceAtLeast(1)
 +                var before = 0L
 +                for (p in list) {
-+                    setup.step = "Загрузка: ${p.title}"
++                    setup.step = "Загрузка · ${p.title}"
 +                    withContext(Dispatchers.IO) {
-+                        RemafSetup.download(ctx, p, { !setup.running }) { done, all ->
++                        RemafSetup.download(ctx, p, { !setup.running }) { done, _ ->
 +                            setup.progress = (before + done).toFloat() / total
-+                            setup.detail = "${(before + done) / 1_048_576} / ${total / 1_048_576} МБ"
++                            setup.detail = "${(before + done) / 1_048_576} из ${total / 1_048_576} МБ"
 +                        }
 +                    }
 +                    before += p.size
 +                }
 +                if (!fsReady) {
-+                    setup.step = "Распаковка системы"; setup.detail = "это займёт пару минут"; setup.progress = 0f
-+                    if (!act.installImageFs { setup.progress = it / 100f }) throw java.io.IOException("Не удалось распаковать систему")
++                    setup.step = "Распаковка основных файлов"; setup.detail = "пара минут, не закрывайте приложение"; setup.progress = 0f
++                    if (!act.installImageFs { setup.progress = it / 100f }) throw java.io.IOException("Не удалось распаковать основные файлы")
 +                    withContext(Dispatchers.IO) { RemafSetup.payloadFile(ctx, RemafSetup.SYSTEM_PAYLOADS[0]).delete() }
 +                }
-+                setup.step = "Установка: ${eng.title}"; setup.detail = ""; setup.progress = 0f
++                setup.step = "Установка · ${eng.title}"; setup.detail = ""; setup.progress = 0f
 +                val entry = withContext(Dispatchers.IO) { RemafSetup.installEngine(ctx, eng) { setup.progress = it / 100f } }
-+                setup.step = "Подготовка профиля игры"; setup.detail = "создаётся окружение Windows"; setup.progress = 1f
++                setup.step = "Настройка игры"; setup.detail = "почти готово"; setup.progress = 1f
 +                val c = RemafGame.ensureContainer(ctx, prefs, entry)
 +                withContext(Dispatchers.IO) {
 +                    RemafGame.apply(ctx, prefs, c, entry)
 +                    InputControlsManager(ctx).getProfiles()   // copies the bundled layouts
 +                }
 +                prefs.setupDone = true
-+                setup.step = "Готово"
++                toast = "Установка завершена"
 +            } catch (t: Throwable) {
 +                setup.error = t.message ?: t.javaClass.simpleName
 +            } finally {
@@ -298,7 +323,7 @@ index 0000000..324d7db
 +            try {
 +                val eng = RemafSetup.engine(prefs.engine)
 +                val entry = withContext(Dispatchers.IO) { RemafSetup.engineEntryName(ctx, eng) }
-+                    ?: run { toast = "Движок не установлен — откройте вкладку «Движок»"; return@launch }
++                    ?: run { toast = "«${eng.title}» не установлено — нажмите «Установить»"; refresh++; return@launch }
 +                val c = RemafGame.ensureContainer(ctx, prefs, entry)
 +                val intent = withContext(Dispatchers.IO) {
 +                    RemafGame.apply(ctx, prefs, c, entry)
@@ -317,94 +342,490 @@ index 0000000..324d7db
 +            val path = treeUriToPath(uri)
 +            if (path == null) toast = "Выберите папку во внутренней памяти или на SD-карте"
 +            else {
-+                val f = File(path)
-+                val found = RemafGame.findExe(f)
-+                if (found == null) toast = "В этой папке нет Mafia II (ищу pc/mafia2.exe)"
-+                else { prefs.gameDir = found.parentFile!!.parentFile?.takeIf { found.parentFile!!.name.equals("pc", true) }?.absolutePath ?: found.parentFile!!.absolutePath; refresh++ }
++                val found = RemafGame.findExe(File(path))
++                if (found == null) toast = "В этой папке нет Mafia II (нужен pc/mafia2.exe)"
++                else {
++                    prefs.gameDir = found.parentFile!!.parentFile?.takeIf { found.parentFile!!.name.equals("pc", true) }?.absolutePath
++                        ?: found.parentFile!!.absolutePath
++                    toast = "Игра найдена"; refresh++
++                }
 +            }
 +        }
 +    }
 +
-+    Box(Modifier.fillMaxSize().background(Ink).drawBehind { drawNoirBackdrop() }) {
-+        Row(Modifier.fillMaxSize().padding(horizontal = 28.dp, vertical = 18.dp)) {
-+            // ---- left: title + main action
-+            Column(Modifier.weight(0.42f).fillMaxHeight(), verticalArrangement = Arrangement.SpaceBetween) {
-+                Column {
-+                    Text("MAFIA", color = Gold, fontFamily = Serif, fontWeight = FontWeight.Bold, fontSize = 46.sp, letterSpacing = 10.sp)
-+                    Row(verticalAlignment = Alignment.CenterVertically) {
-+                        Box(Modifier.width(36.dp).height(1.dp).background(GoldDim))
-+                        Text("  II  ", color = Gold, fontFamily = Serif, fontWeight = FontWeight.Bold, fontSize = 28.sp)
-+                        Box(Modifier.width(36.dp).height(1.dp).background(GoldDim))
-+                        Text("   ReMaf2 X", color = Muted, fontSize = 13.sp, letterSpacing = 2.sp)
-+                    }
-+                    Spacer(Modifier.height(10.dp))
-+                    Text(dev.label, color = Muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-+                    Text("Класс устройства: ${dev.tier.title}", color = Muted, fontSize = 12.sp)
-+                }
-+                Column {
-+                    StatusLine(ok = filesAccess, text = if (filesAccess) "Доступ к файлам есть" else "Нужен доступ к файлам")
-+                    StatusLine(ok = ready, text = if (ready) "Компоненты установлены" else "Нужна установка компонентов")
-+                    StatusLine(ok = exe != null, text = exe?.let { "Игра: " + (if (RemafGame.isDefinitive(it)) "Definitive Edition" else "Mafia II") } ?: "Папка с игрой не выбрана")
-+                    Spacer(Modifier.height(14.dp))
-+                    when {
-+                        !filesAccess -> NoirButton("ДАТЬ ДОСТУП", primary = true) { act.requestFilesAccess() }
-+                        setup.running -> SetupProgress(setup)
-+                        !ready -> {
-+                            val mb = remember(refresh) { RemafSetup.missingDownloadBytes(ctx, engine) / 1_048_576 }
-+                            NoirButton(if (mb > 0) "УСТАНОВИТЬ  ·  $mb МБ" else "ЗАВЕРШИТЬ УСТАНОВКУ", primary = true) { runSetup() }
-+                            setup.error?.let { Text(it, color = Blood, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp)) }
-+                            Text("Скачивается один раз. Нужен Wi-Fi и ~2 ГБ свободного места.", color = Muted, fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp))
-+                        }
-+                        exe == null -> NoirButton("ВЫБРАТЬ ПАПКУ С ИГРОЙ", primary = true) { pickFolder.launch(null) }
-+                        else -> NoirButton(if (launching) "ЗАПУСК…" else "ИГРАТЬ", primary = true, big = true) { play() }
-+                    }
-+                    Spacer(Modifier.height(10.dp))
-+                    Text("Telegram: @rommy_apps", color = GoldDim, fontSize = 11.sp, letterSpacing = 1.sp)
-+                }
-+            }
-+            Spacer(Modifier.width(22.dp))
-+            // ---- right: tabs
-+            var tab by rememberSaveable { mutableStateOf(Tab.GRAPHICS) }
-+            Column(Modifier.weight(0.58f).fillMaxHeight()) {
-+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-+                    Tab.values().forEach { t -> TabChip(t.title, t == tab) { tab = t } }
-+                }
-+                Spacer(Modifier.height(10.dp))
-+                Box(Modifier.fillMaxSize().clip(RoundedCornerShape(18.dp)).background(Smoke.copy(alpha = 0.86f))
-+                    .border(1.dp, GoldDim.copy(alpha = 0.45f), RoundedCornerShape(18.dp))) {
-+                    AnimatedContent(targetState = tab, label = "tab") { t ->
-+                        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp)) {
-+                            when (t) {
-+                                Tab.GRAPHICS -> GraphicsTab(prefs, dev) { refresh++ }
-+                                Tab.CONTROLS -> ControlsTab(act, prefs)
-+                                Tab.ENGINE -> EngineTab(prefs, ready, setup.running, onInstall = { runSetup() }) { refresh++ }
-+                                Tab.GAME -> GameTab(prefs, exe, onPick = { pickFolder.launch(null) }, onReset = { prefs.gameDir = ""; refresh++ })
-+                                Tab.ABOUT -> AboutTab(act)
-+                            }
++    Box(Modifier.fillMaxSize().background(Ink)) {
++        CityBackdrop(Modifier.fillMaxSize(), dim = if (page == Page.HOME) 0f else 0.35f)
++        Row(Modifier.fillMaxSize()) {
++            NavRail(page) { page = it }
++            AnimatedContent(targetState = page, transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(160)) },
++                label = "page", modifier = Modifier.weight(1f).fillMaxHeight()) { p ->
++                when (p) {
++                    Page.HOME -> HomePage(
++                        dev = dev, prefs = prefs, filesAccess = filesAccess, ready = ready, missingMb = missingMb,
++                        exe = exe, setup = setup, launching = launching,
++                        onAccess = { act.requestFilesAccess() }, onInstall = { runSetup() },
++                        onPick = { pickFolder.launch(null) }, onPlay = { play() }, onChanged = { refresh++ })
++                    else -> SettingsPage(p) {
++                        when (p) {
++                            Page.GRAPHICS -> GraphicsPage(prefs, dev, ready, setup.running, onInstall = { page = Page.HOME; runSetup() }) { refresh++ }
++                            Page.CONTROLS -> ControlsPage(act, prefs) { toast = it }
++                            Page.GAME -> GamePage(prefs, exe, onPick = { pickFolder.launch(null) }, onReset = { prefs.gameDir = ""; refresh++ })
++                            Page.ABOUT -> AboutPage(act)
++                            else -> {}
 +                        }
 +                    }
 +                }
 +            }
 +        }
 +        toast?.let { msg ->
-+            LaunchedEffect(msg) { kotlinx.coroutines.delay(3500); toast = null }
-+            Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 22.dp).clip(RoundedCornerShape(12.dp))
-+                .background(CardHi).border(1.dp, Gold, RoundedCornerShape(12.dp)).padding(horizontal = 18.dp, vertical = 10.dp)) {
++            LaunchedEffect(msg) { kotlinx.coroutines.delay(3200); toast = null }
++            Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 20.dp).clip(RoundedCornerShape(50))
++                .background(CardHi).border(1.dp, GoldDim, RoundedCornerShape(50)).padding(horizontal = 18.dp, vertical = 10.dp),
++                verticalAlignment = Alignment.CenterVertically) {
++                Icon(Icons.Rounded.Info, null, tint = Gold, modifier = Modifier.size(18.dp))
++                Spacer(Modifier.width(8.dp))
 +                Text(msg, color = Cream, fontSize = 13.sp)
 +            }
 +        }
 +    }
 +}
 +
-+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawNoirBackdrop() {
-+    drawRect(Brush.radialGradient(listOf(Color(0xFF3A281B), Ink), center = Offset(size.width * 0.18f, size.height * 0.15f), radius = size.width * 0.75f))
-+    // thin Art Deco rays from the corner
-+    for (i in 0 until 9) {
-+        val a = Math.toRadians(8.0 + i * 9.0)
-+        val len = size.width * 1.2f
-+        drawLine(Gold.copy(alpha = 0.035f), Offset(0f, size.height), Offset((Math.cos(a) * len).toFloat(), size.height - (Math.sin(a) * len).toFloat()), strokeWidth = 2f)
++// ---- backdrop: a procedural 1950s skyline under rain ----------------------------------------------
++private class Building(val x: Float, val w: Float, val h: Float, val layer: Int, val windows: List<Pair<Float, Float>>, val spire: Boolean)
++
++@Composable
++internal fun CityBackdrop(modifier: Modifier, dim: Float = 0f) {
++    val city = remember {
++        val r = Random(1946)
++        val list = ArrayList<Building>()
++        for (layer in 0..2) {
++            var x = -0.02f
++            while (x < 1.02f) {
++                val w = 0.025f + r.nextFloat() * (0.05f - layer * 0.008f)
++                val h = (0.16f + r.nextFloat() * 0.30f) * (1f - layer * 0.22f) + if (r.nextFloat() < 0.08f) 0.18f else 0f
++                val wins = ArrayList<Pair<Float, Float>>()
++                if (layer > 0) {
++                    val cols = (w / 0.009f).toInt().coerceAtLeast(2); val rows = (h / 0.03f).toInt()
++                    for (cx in 0 until cols) for (cy in 0 until rows) if (r.nextFloat() < 0.16f) wins += (cx + 0.5f) / cols to (cy + 0.6f) / rows
++                }
++                list += Building(x, w, h, layer, wins, r.nextFloat() < 0.12f)
++                x += w + r.nextFloat() * 0.006f
++            }
++        }
++        list
 +    }
-+    drawRect(Brush.verticalGradient(listOf(Color.Transparent, Ink.copy(alpha = 0.7f))))
++    val drops = remember { val r = Random(7); List(90) { Triple(r.nextFloat(), r.nextFloat(), 0.6f + r.nextFloat() * 0.8f) } }
++    val t = if (StaticUi) 0.3f else rememberInfiniteTransition(label = "rain").animateFloat(0f, 1f, infiniteRepeatable(tween(1400, easing = LinearEasing)), label = "t").value
++    Canvas(modifier) {
++        val W = size.width; val H = size.height
++        // sky: ink above, warm smog at the horizon
++        drawRect(Brush.verticalGradient(0f to Color(0xFF07080D), 0.55f to Color(0xFF1A1620), 0.82f to Color(0xFF3B2618), 1f to Color(0xFF120D0B)))
++        drawCircle(Brush.radialGradient(listOf(Color(0x55F0B060), Color.Transparent), center = Offset(W * 0.72f, H * 0.80f), radius = W * 0.45f),
++            radius = W * 0.45f, center = Offset(W * 0.72f, H * 0.80f))
++        // moon haze
++        drawCircle(Brush.radialGradient(listOf(Color(0x30FFF1D0), Color.Transparent), center = Offset(W * 0.83f, H * 0.18f), radius = H * 0.25f),
++            radius = H * 0.25f, center = Offset(W * 0.83f, H * 0.18f))
++        drawCircle(Color(0x50FFF4DC), radius = H * 0.045f, center = Offset(W * 0.83f, H * 0.18f))
++        val ground = H * 0.92f
++        val colors = listOf(Color(0xFF241C1C), Color(0xFF17131A), Color(0xFF0C0A0E))
++        for (b in city) {
++            val left = b.x * W; val bw = b.w * W; val bh = b.h * H
++            val top = ground - bh
++            drawRect(colors[b.layer], Offset(left, top), Size(bw, bh + H * 0.1f))
++            if (b.spire) drawRect(colors[b.layer], Offset(left + bw * 0.42f, top - bh * 0.18f), Size(bw * 0.16f, bh * 0.18f))
++            for ((wx, wy) in b.windows) {
++                drawRect(if (b.layer == 2) Color(0xCCF2C46E) else Color(0x88E0A85A),
++                    Offset(left + wx * bw - 1.5f, top + wy * bh), Size(3f, 4f))
++            }
++        }
++        // street glow
++        drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color(0x66E0A050), Color(0xFF0B0A0C)), startY = ground - H * 0.08f, endY = H))
++        // rain
++        for ((x0, y0, s) in drops) {
++            val y = ((y0 + t * s) % 1f) * H
++            val x = (x0 * W + y * 0.12f) % W
++            drawLine(Color(0x22DCE6FF), Offset(x, y), Offset(x + H * 0.012f, y + H * 0.07f), strokeWidth = 1.4f)
++        }
++        // vignette + left shade for text
++        drawRect(Brush.horizontalGradient(listOf(Color(0xE00B0A0C), Color(0x660B0A0C), Color.Transparent), endX = W * 0.62f))
++        drawRect(Brush.radialGradient(listOf(Color.Transparent, Color(0xAA000000)), center = center, radius = W * 0.75f))
++        if (dim > 0f) drawRect(Ink.copy(alpha = dim))
++    }
++}
++
++// ---- navigation rail ------------------------------------------------------------------------------
++@Composable
++private fun NavRail(page: Page, onSelect: (Page) -> Unit) {
++    Column(Modifier.fillMaxHeight().width(76.dp).background(Brush.horizontalGradient(listOf(Color(0xF00A090B), Color(0xC00A090B))))
++        .padding(vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
++        // monogram
++        Box(Modifier.size(36.dp).clip(CircleShape).border(1.5.dp, Gold, CircleShape), contentAlignment = Alignment.Center) {
++            Text("II", color = Gold, fontFamily = Serif, fontWeight = FontWeight.Bold, fontSize = 15.sp)
++        }
++        Spacer(Modifier.height(6.dp))
++        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically)) {
++            Page.values().forEach { p -> RailItem(p, p == page) { onSelect(p) } }
++        }
++    }
++}
++
++@Composable
++private fun RailItem(p: Page, selected: Boolean, onClick: () -> Unit) {
++    val bg by animateColorAsState(if (selected) Gold.copy(alpha = 0.16f) else Color.Transparent, label = "bg")
++    Column(Modifier.width(64.dp).clip(RoundedCornerShape(14.dp)).background(bg).clickable(onClick = onClick).padding(vertical = 5.dp),
++        horizontalAlignment = Alignment.CenterHorizontally) {
++        Icon(p.icon, p.title, tint = if (selected) Gold else Muted, modifier = Modifier.size(22.dp))
++        Spacer(Modifier.height(2.dp))
++        Text(p.title, color = if (selected) Gold else Muted, fontSize = 9.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
++            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal)
++    }
++}
++
++// ---- home -----------------------------------------------------------------------------------------
++@Composable
++private fun HomePage(
++    dev: DeviceInfo, prefs: RemafPrefs, filesAccess: Boolean, ready: Boolean, missingMb: Long, exe: File?,
++    setup: SetupState, launching: Boolean,
++    onAccess: () -> Unit, onInstall: () -> Unit, onPick: () -> Unit, onPlay: () -> Unit, onChanged: () -> Unit,
++) {
++    val ctx = LocalContext.current
++    var mode by remember { mutableStateOf(prefs.mode) }
++    val r = remember(mode) { RemafGame.resolve(ctx, prefs) }
++    Box(Modifier.fillMaxSize().padding(start = 26.dp, end = 26.dp, top = 18.dp, bottom = 18.dp)) {
++        // device chip
++        Row(Modifier.align(Alignment.TopEnd).clip(RoundedCornerShape(50)).background(Color(0x99141217))
++            .border(1.dp, GoldDim.copy(alpha = 0.5f), RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 6.dp),
++            verticalAlignment = Alignment.CenterVertically) {
++            Icon(Icons.Rounded.Memory, null, tint = Gold, modifier = Modifier.size(16.dp))
++            Spacer(Modifier.width(6.dp))
++            Text("${dev.vendor.title} · ${dev.gpuName} · ${dev.tier.title}", color = Cream, fontSize = 11.sp, maxLines = 1)
++        }
++        // title block
++        Column(Modifier.align(Alignment.CenterStart).padding(bottom = 70.dp)) {
++            Text("EMPIRE BAY · 1945", color = GoldDim, fontSize = 11.sp, letterSpacing = 5.sp, fontWeight = FontWeight.Bold)
++            Text("MAFIA", style = TextStyle(brush = GoldBrush), fontFamily = Serif, fontWeight = FontWeight.Black, fontSize = 72.sp, letterSpacing = 12.sp)
++            Row(verticalAlignment = Alignment.CenterVertically) {
++                Box(Modifier.width(54.dp).height(1.5.dp).background(GoldDim))
++                Text("  II  ", style = TextStyle(brush = GoldBrush), fontFamily = Serif, fontWeight = FontWeight.Black, fontSize = 34.sp)
++                Box(Modifier.width(54.dp).height(1.5.dp).background(GoldDim))
++            }
++        }
++        // bottom: status (left), action (right)
++        Row(Modifier.align(Alignment.BottomStart).fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
++            Column(Modifier.weight(1f)) {
++                StatusChip(filesAccess, Icons.Rounded.Lock, if (filesAccess) "Доступ к файлам" else "Нет доступа к файлам")
++                StatusChip(ready, Icons.Rounded.Download, if (ready) "Всё установлено" else "Нужна установка")
++                StatusChip(exe != null, Icons.Rounded.FolderOpen,
++                    exe?.let { if (RemafGame.isDefinitive(it)) "Mafia II: Definitive Edition" else "Mafia II найдена" } ?: "Игра не выбрана")
++            }
++            Column(Modifier.width(360.dp)) {
++                if (ready && exe != null && !setup.running) {
++                    Row(verticalAlignment = Alignment.CenterVertically) {
++                        Text("${r.width}×${r.height}  ·  ${if (r.fps > 0) "${r.fps} FPS" else "без лимита"}", color = Muted, fontSize = 11.sp,
++                            modifier = Modifier.weight(1f))
++                    }
++                    Spacer(Modifier.height(6.dp))
++                    Segmented(listOf("speed" to "Скорость", "balance" to "Баланс", "quality" to "Качество"), mode, compact = true) {
++                        mode = it; prefs.mode = it; onChanged()
++                    }
++                }
++                when {
++                    !filesAccess -> BigAction("ДАТЬ ДОСТУП", Icons.Rounded.Lock, "Нужен, чтобы найти игру в памяти телефона", onClick = onAccess)
++                    setup.running -> SetupCard(setup)
++                    !ready -> {
++                        setup.error?.let { ErrorLine(it) }
++                        BigAction(if (missingMb > 0) "УСТАНОВИТЬ" else "ЗАВЕРШИТЬ", Icons.Rounded.Download,
++                            if (missingMb > 0) "Скачается $missingMb МБ · нужен Wi-Fi и ~2 ГБ места" else "Осталось распаковать файлы", onClick = onInstall)
++                    }
++                    exe == null -> BigAction("ВЫБРАТЬ ИГРУ", Icons.Rounded.FolderOpen, "Папка, где лежит pc/mafia2.exe", onClick = onPick)
++                    else -> BigAction(if (launching) "ЗАПУСК…" else "ИГРАТЬ", Icons.Rounded.PlayArrow, null, hero = true, onClick = onPlay)
++                }
++            }
++        }
++    }
++}
++
++@Composable
++private fun StatusChip(ok: Boolean, icon: ImageVector, text: String) {
++    Row(Modifier.padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
++        Box(Modifier.size(24.dp).clip(CircleShape).background(if (ok) Gold.copy(alpha = 0.18f) else Blood.copy(alpha = 0.18f)),
++            contentAlignment = Alignment.Center) {
++            Icon(if (ok) Icons.Rounded.Check else icon, null, tint = if (ok) Gold else Blood, modifier = Modifier.size(15.dp))
++        }
++        Spacer(Modifier.width(10.dp))
++        Text(text, color = if (ok) Cream else Muted, fontSize = 13.sp)
++    }
++}
++
++@Composable
++private fun ErrorLine(msg: String) {
++    Row(Modifier.fillMaxWidth().padding(bottom = 8.dp).clip(RoundedCornerShape(10.dp)).background(Blood.copy(alpha = 0.15f)).padding(10.dp),
++        verticalAlignment = Alignment.CenterVertically) {
++        Icon(Icons.Rounded.ErrorOutline, null, tint = Blood, modifier = Modifier.size(18.dp))
++        Spacer(Modifier.width(8.dp))
++        Text(msg, color = Cream, fontSize = 12.sp)
++    }
++}
++
++@Composable
++private fun BigAction(text: String, icon: ImageVector, hint: String?, hero: Boolean = false, onClick: () -> Unit) {
++    val src = remember { MutableInteractionSource() }
++    val pressed by src.collectIsPressedAsState()
++    val sc by animateFloatAsState(if (pressed) 0.96f else 1f, label = "press")
++    val glow = if (StaticUi) 0.45f else rememberInfiniteTransition(label = "glow").animateFloat(0.25f, 0.6f,
++        infiniteRepeatable(tween(1600, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "g").value
++    Column {
++        Box(Modifier.fillMaxWidth().height(if (hero) 74.dp else 62.dp).scale(sc)
++            .drawBehind {
++                if (hero) drawRoundRect(Gold.copy(alpha = glow * 0.5f), topLeft = Offset(-8f, -8f),
++                    size = Size(size.width + 16f, size.height + 16f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(60f))
++            }
++            .clip(RoundedCornerShape(50)).background(Brush.horizontalGradient(listOf(GoldLight, Gold, Color(0xFFB0843A))))
++            .clickable(interactionSource = src, indication = null, onClick = onClick),
++            contentAlignment = Alignment.Center) {
++            Row(verticalAlignment = Alignment.CenterVertically) {
++                Icon(icon, null, tint = Ink, modifier = Modifier.size(if (hero) 34.dp else 24.dp))
++                Spacer(Modifier.width(10.dp))
++                Text(text, color = Ink, fontFamily = Serif, fontWeight = FontWeight.Black,
++                    fontSize = if (hero) 26.sp else 18.sp, letterSpacing = if (hero) 8.sp else 3.sp)
++            }
++        }
++        hint?.let { Text(it, color = Muted, fontSize = 11.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) }
++    }
++}
++
++@Composable
++private fun SetupCard(s: SetupState) {
++    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Glass).border(1.dp, GoldDim, RoundedCornerShape(18.dp)).padding(16.dp)) {
++        Row(verticalAlignment = Alignment.CenterVertically) {
++            CircularProgressIndicator(color = Gold, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
++            Spacer(Modifier.width(10.dp))
++            Text(s.step, color = Cream, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
++            Text("${(s.progress.coerceIn(0f, 1f) * 100).toInt()}%", color = Gold, fontWeight = FontWeight.Bold, fontSize = 14.sp)
++        }
++        Spacer(Modifier.height(10.dp))
++        LinearProgressIndicator(progress = { s.progress.coerceIn(0f, 1f) }, color = Gold, trackColor = Color(0xFF2A2427),
++            modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)))
++        Spacer(Modifier.height(8.dp))
++        Row(verticalAlignment = Alignment.CenterVertically) {
++            Text(s.detail, color = Muted, fontSize = 11.sp, modifier = Modifier.weight(1f))
++            Row(Modifier.clip(RoundedCornerShape(50)).clickable { s.running = false }.padding(horizontal = 8.dp, vertical = 4.dp),
++                verticalAlignment = Alignment.CenterVertically) {
++                Icon(Icons.Rounded.Close, null, tint = GoldDim, modifier = Modifier.size(14.dp))
++                Text(" Отмена", color = GoldDim, fontSize = 11.sp)
++            }
++        }
++    }
++}
++
++// ---- settings pages -------------------------------------------------------------------------------
++@Composable
++private fun SettingsPage(p: Page, content: @Composable ColumnScope.() -> Unit) {
++    Row(Modifier.fillMaxSize().padding(start = 18.dp, end = 18.dp, top = 16.dp, bottom = 16.dp)) {
++        Column(Modifier.weight(0.30f).fillMaxHeight().padding(end = 14.dp, top = 8.dp)) {
++            Box(Modifier.size(54.dp).clip(RoundedCornerShape(16.dp)).background(Gold.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
++                Icon(p.icon, null, tint = Gold, modifier = Modifier.size(30.dp))
++            }
++            Spacer(Modifier.height(14.dp))
++            Text(p.title, style = TextStyle(brush = GoldBrush), fontFamily = Serif, fontWeight = FontWeight.Black, fontSize = 30.sp)
++            Spacer(Modifier.height(4.dp))
++            Text(p.subtitle, color = Muted, fontSize = 13.sp)
++        }
++        Column(Modifier.weight(0.70f).fillMaxHeight().clip(RoundedCornerShape(22.dp)).background(Glass)
++            .border(1.dp, GoldDim.copy(alpha = 0.35f), RoundedCornerShape(22.dp))
++            .verticalScroll(rememberScrollState()).padding(18.dp), content = content)
++    }
++}
++
++@Composable
++private fun Section(title: String, icon: ImageVector? = null, hint: String? = null) {
++    Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
++        icon?.let { Icon(it, null, tint = Gold, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)) }
++        Text(title.uppercase(), color = Gold, fontWeight = FontWeight.Bold, fontSize = 12.sp, letterSpacing = 2.sp)
++    }
++    hint?.let { Text(it, color = Muted, fontSize = 11.sp, modifier = Modifier.padding(top = 2.dp)) }
++    Spacer(Modifier.height(8.dp))
++}
++
++@Composable
++internal fun <T> Segmented(options: List<Pair<T, String>>, value: T, compact: Boolean = false, onChange: (T) -> Unit) {
++    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(50)).background(Color(0xCC0B0A0C))
++        .border(1.dp, GoldDim.copy(alpha = 0.45f), RoundedCornerShape(50)).padding(3.dp)) {
++        options.forEach { (v, label) ->
++            val sel = v == value
++            val bg by animateColorAsState(if (sel) Gold else Color.Transparent, label = "seg")
++            Box(Modifier.weight(1f).clip(RoundedCornerShape(50)).background(bg)
++                .clickable { onChange(v) }.padding(vertical = if (compact) 7.dp else 9.dp), contentAlignment = Alignment.Center) {
++                Text(label, color = if (sel) Ink else Cream, fontSize = 12.sp, fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal, maxLines = 1)
++            }
++        }
++    }
++    Spacer(Modifier.height(12.dp))
++}
++
++@Composable
++private fun Toggle(icon: ImageVector, title: String, hint: String, value: Boolean, onChange: (Boolean) -> Unit) {
++    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable { onChange(!value) }.padding(vertical = 6.dp),
++        verticalAlignment = Alignment.CenterVertically) {
++        Icon(icon, null, tint = if (value) Gold else Muted, modifier = Modifier.size(22.dp))
++        Spacer(Modifier.width(12.dp))
++        Column(Modifier.weight(1f)) {
++            Text(title, color = Cream, fontSize = 14.sp)
++            Text(hint, color = Muted, fontSize = 11.sp)
++        }
++        Switch(checked = value, onCheckedChange = onChange, colors = SwitchDefaults.colors(
++            checkedThumbColor = Ink, checkedTrackColor = Gold, uncheckedThumbColor = Muted, uncheckedTrackColor = Ink, uncheckedBorderColor = GoldDim))
++    }
++}
++
++@Composable
++private fun OptionCard(icon: ImageVector, title: String, subtitle: String, selected: Boolean, trailing: String? = null, onClick: () -> Unit) {
++    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(16.dp))
++        .background(if (selected) Gold.copy(alpha = 0.12f) else Card.copy(alpha = 0.7f))
++        .border(1.dp, if (selected) Gold else GoldDim.copy(alpha = 0.3f), RoundedCornerShape(16.dp))
++        .clickable(onClick = onClick).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
++        Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(if (selected) Gold else CardHi), contentAlignment = Alignment.Center) {
++            Icon(icon, null, tint = if (selected) Ink else Gold, modifier = Modifier.size(22.dp))
++        }
++        Column(Modifier.padding(start = 12.dp).weight(1f)) {
++            Text(title, color = Cream, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
++            Text(subtitle, color = Muted, fontSize = 11.sp)
++        }
++        trailing?.let { Text(it, color = if (selected) Gold else Muted, fontSize = 11.sp) }
++        if (selected) { Spacer(Modifier.width(8.dp)); Icon(Icons.Rounded.CheckCircle, null, tint = Gold, modifier = Modifier.size(20.dp)) }
++    }
++}
++
++@Composable
++private fun PillButton(text: String, icon: ImageVector, primary: Boolean = false, onClick: () -> Unit) {
++    Row(Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(50))
++        .background(if (primary) Brush.horizontalGradient(listOf(GoldLight, Gold)) else Brush.horizontalGradient(listOf(CardHi, Card)))
++        .border(1.dp, if (primary) GoldLight else GoldDim.copy(alpha = 0.6f), RoundedCornerShape(50))
++        .clickable(onClick = onClick), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
++        Icon(icon, null, tint = if (primary) Ink else Gold, modifier = Modifier.size(20.dp))
++        Spacer(Modifier.width(8.dp))
++        Text(text, color = if (primary) Ink else Cream, fontWeight = FontWeight.Bold, fontSize = 14.sp, letterSpacing = 1.sp)
++    }
++}
++
++@Composable
++private fun InfoRow(icon: ImageVector, k: String, v: String) {
++    Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
++        Icon(icon, null, tint = GoldDim, modifier = Modifier.size(16.dp))
++        Spacer(Modifier.width(10.dp))
++        Text(k, color = Muted, fontSize = 12.sp, modifier = Modifier.weight(1f))
++        Text(v, color = Cream, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
++    }
++}
++
++@Composable
++private fun GraphicsPage(prefs: RemafPrefs, dev: DeviceInfo, ready: Boolean, busy: Boolean, onInstall: () -> Unit, onChange: () -> Unit) {
++    val ctx = LocalContext.current
++    var mode by remember { mutableStateOf(prefs.mode) }
++    var res by remember { mutableIntStateOf(prefs.resHeight) }
++    var fps by remember { mutableIntStateOf(prefs.fpsLimit) }
++    var hud by remember { mutableStateOf(prefs.showFps) }
++    var fg by remember { mutableStateOf(prefs.frameGen) }
++    var stretch by remember { mutableStateOf(prefs.stretch) }
++    var engine by remember { mutableStateOf(prefs.engine) }
++    var driver by remember { mutableStateOf(prefs.driver) }
++    val r = remember(mode, res, fps, driver) { RemafGame.resolve(ctx, prefs) }
++
++    Section("Профиль", Icons.Rounded.AutoAwesome, "Подобран под ${dev.vendor.title} (${dev.gpuName}).")
++    Segmented(listOf("speed" to "Скорость", "balance" to "Баланс", "quality" to "Качество"), mode) { mode = it; prefs.mode = it; onChange() }
++    Section("Разрешение", Icons.Rounded.AspectRatio)
++    Segmented(listOf(0 to "Авто", 540 to "540p", 720 to "720p", 900 to "900p", 1080 to "1080p"), res) { res = it; prefs.resHeight = it; onChange() }
++    Section("Лимит кадров", Icons.Rounded.Speed, "Ровные 30/45 приятнее скачущих 60 и меньше греют телефон.")
++    Segmented(listOf(-1 to "Авто", 30 to "30", 45 to "45", 60 to "60", 0 to "Без"), fps) { fps = it; prefs.fpsLimit = it; onChange() }
++    Toggle(Icons.Rounded.Insights, "Счётчик FPS", "Маленькая плашка в углу", hud) { hud = it; prefs.showFps = it }
++    Toggle(Icons.Rounded.Fullscreen, "На весь экран", "Без чёрных полос по краям", stretch) { stretch = it; prefs.stretch = it }
++    Toggle(Icons.Rounded.AutoFixHigh, "Генерация кадров (бета)", "Плавнее на мощных телефонах, чуть больше задержка", fg) { fg = it; prefs.frameGen = it }
++    Spacer(Modifier.height(10.dp))
++
++    Section("Ядро", Icons.Rounded.Bolt, "Сохранения общие — переключать можно в любой момент.")
++    RemafSetup.ENGINES.forEach { e ->
++        val installed = remember(e.id, ready, busy) { runCatching { RemafSetup.installedEngine(ctx, e) != null }.getOrDefault(false) }
++        OptionCard(if (e.id == "dd") Icons.Rounded.Bolt else Icons.Rounded.Science, e.title, e.subtitle, e.id == engine,
++            if (installed) "установлено" else "${e.payload.size / 1_048_576} МБ") { engine = e.id; prefs.engine = e.id; onChange() }
++    }
++    if (!ready && !busy) { Spacer(Modifier.height(6.dp)); PillButton("СКАЧАТЬ И УСТАНОВИТЬ", Icons.Rounded.Download, primary = true, onClick = onInstall) }
++    Spacer(Modifier.height(10.dp))
++    if (dev.isAdreno) {
++        Section("Видеодрайвер", Icons.Rounded.DeveloperBoard, "Авто: Turnip на Adreno 6xx/7xx, системный на 8xx.")
++        Segmented(listOf("auto" to "Авто", "turnip" to "Turnip", "v819" to "QC 819", "system" to "Системный"), driver) {
++            driver = it; prefs.driver = it; onChange()
++        }
++    }
++    Section("Итог", Icons.Rounded.Checklist)
++    InfoRow(Icons.Rounded.AspectRatio, "Разрешение", "${r.width} × ${r.height}")
++    InfoRow(Icons.Rounded.Speed, "Лимит кадров", if (r.fps > 0) "${r.fps} FPS" else "нет")
++    InfoRow(Icons.Rounded.Memory, "Режим процессора", r.fexTitle)
++    InfoRow(Icons.Rounded.DeveloperBoard, "Видеодрайвер", RemafGame.driverTitle(if (prefs.driver == "auto") RemafGame.autoDriver(dev) else prefs.driver))
++}
++
++@Composable
++private fun ControlsPage(act: RemafActivity, prefs: RemafPrefs, onToast: (String) -> Unit) {
++    val ctx = LocalContext.current
++    var sel by remember { mutableIntStateOf(prefs.controls) }
++    Section("Раскладка при запуске", Icons.Rounded.TouchApp, "В игре: кнопка ❚❚ → «Раскладка».")
++    listOf(
++        Triple(1, Icons.Rounded.DirectionsWalk, "Пешком" to "Стик слева, обзор свайпом справа, огонь и прицел под большой палец"),
++        Triple(2, Icons.Rounded.DirectionsCar, "За рулём" to "Руль стрелками, крупные газ и тормоз, ручник рядом"),
++        Triple(3, Icons.Rounded.SportsEsports, "Геймпад" to "Виртуальный геймпад: в игре подсказки A/B/X/Y"),
++    ).forEach { (id, icon, t) ->
++        OptionCard(icon, t.first, t.second, id == sel) { sel = id; prefs.controls = id }
++    }
++    Spacer(Modifier.height(10.dp))
++    PillButton("РЕДАКТОР КНОПОК", Icons.Rounded.Edit, primary = true) {
++        InputControlsManager(ctx).getProfiles()
++        act.startActivity(Intent(act, ControlsEditorActivity::class.java).putExtra("profile_id", sel))
++    }
++    Spacer(Modifier.height(8.dp))
++    PillButton("СБРОСИТЬ РАСКЛАДКУ", Icons.Rounded.RestartAlt) {
++        runCatching {
++            val dst = File(InputControlsManager.getProfilesDir(ctx), "controls-$sel.icp")
++            ctx.assets.open("inputcontrols/profiles/controls-$sel.icp").use { i -> dst.outputStream().use { i.copyTo(it) } }
++        }.onSuccess { onToast("Раскладка сброшена") }
++    }
++    Spacer(Modifier.height(12.dp))
++    InfoRow(Icons.Rounded.OpenWith, "Перетащить", "держите и тяните")
++    InfoRow(Icons.Rounded.ZoomOutMap, "Размер, иконка, клавиша", "нажмите на кнопку")
++    InfoRow(Icons.Rounded.Opacity, "Прозрачность", "в игре: ❚❚ → ползунок")
++}
++
++@Composable
++private fun GamePage(prefs: RemafPrefs, exe: File?, onPick: () -> Unit, onReset: () -> Unit) {
++    Section("Папка с игрой", Icons.Rounded.FolderOpen, "Нужна ПК-версия Mafia II: папка, где есть pc/mafia2.exe.")
++    InfoRow(Icons.Rounded.Folder, "Путь", prefs.gameDir.ifEmpty { "не выбрана" }.let { if (it.length > 42) "…" + it.takeLast(40) else it })
++    InfoRow(Icons.Rounded.Star, "Издание", exe?.let { if (RemafGame.isDefinitive(it)) "Definitive Edition" else "Classic" } ?: "—")
++    Spacer(Modifier.height(12.dp))
++    PillButton("ВЫБРАТЬ ПАПКУ", Icons.Rounded.CreateNewFolder, primary = true, onClick = onPick)
++    Spacer(Modifier.height(8.dp))
++    PillButton("НАЙТИ АВТОМАТИЧЕСКИ", Icons.Rounded.Search, onClick = onReset)
++    Spacer(Modifier.height(12.dp))
++    InfoRow(Icons.Rounded.SdStorage, "Совет", "с внутренней памяти грузится быстрее")
++}
++
++@Composable
++private fun AboutPage(act: RemafActivity) {
++    var licenses by remember { mutableStateOf(false) }
++    Section("ReMaf2 X", Icons.Rounded.Info)
++    Text("Лаунчер Mafia II для Android с готовыми настройками под Snapdragon, Dimensity и другие чипы.", color = Cream, fontSize = 13.sp)
++    Spacer(Modifier.height(10.dp))
++    InfoRow(Icons.Rounded.NewReleases, "Версия", runCatching { act.packageManager.getPackageInfo(act.packageName, 0).versionName }.getOrNull() ?: "")
++    InfoRow(Icons.Rounded.Person, "Автор сборки", "Rommy")
++    Spacer(Modifier.height(10.dp))
++    PillButton("TELEGRAM @rommy_apps", Icons.Rounded.Send, primary = true) {
++        runCatching { act.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/rommy_apps"))) }
++    }
++    Spacer(Modifier.height(8.dp))
++    PillButton(if (licenses) "СКРЫТЬ ЛИЦЕНЗИИ" else "ЛИЦЕНЗИИ", Icons.Rounded.Gavel) { licenses = !licenses }
++    if (licenses) {
++        Spacer(Modifier.height(10.dp))
++        Text(LICENSES, color = Muted, fontSize = 11.sp, lineHeight = 15.sp)
++    }
++    Spacer(Modifier.height(10.dp))
++    Text("Игра не входит в комплект — нужна своя лицензионная копия.", color = Muted, fontSize = 11.sp)
 +}
 +
 +private fun treeUriToPath(uri: Uri): String? {
@@ -416,248 +837,9 @@ index 0000000..324d7db
 +    return if (rel.isEmpty()) base else "$base/$rel"
 +}
 +
-+// ---- widgets ---------------------------------------------------------------------------------
-+@Composable
-+private fun NoirButton(text: String, primary: Boolean = false, big: Boolean = false, enabled: Boolean = true, onClick: () -> Unit) {
-+    val src = remember { MutableInteractionSource() }
-+    val pressed by src.collectIsPressedAsState()
-+    val sc by animateFloatAsState(if (pressed) 0.96f else 1f, label = "press")
-+    val shape = RoundedCornerShape(if (big) 16.dp else 12.dp)
-+    val bg = when {
-+        !enabled -> Brush.horizontalGradient(listOf(Card, Card))
-+        primary -> Brush.horizontalGradient(listOf(Color(0xFFE2BD72), Gold, Color(0xFFB38842)))
-+        else -> Brush.horizontalGradient(listOf(CardHi, Card))
-+    }
-+    Box(Modifier.fillMaxWidth().height(if (big) 66.dp else 50.dp).scale(sc).clip(shape)
-+        .background(bg).border(1.dp, if (primary) Color(0xFFF3D9A1) else GoldDim, shape)
-+        .clickable(interactionSource = src, indication = null, enabled = enabled, onClick = onClick),
-+        contentAlignment = Alignment.Center) {
-+        Text(text, color = if (primary) Ink else Gold, fontFamily = Serif, fontWeight = FontWeight.Bold,
-+            fontSize = if (big) 24.sp else 15.sp, letterSpacing = if (big) 8.sp else 2.sp, textAlign = TextAlign.Center)
-+    }
-+}
++private const val LICENSES = """Свободное ПО, лицензия GNU GPL v3. Исходный код: github.com/romanludenberg17-bit/fallout-droid-native-port (папка mafia2-px).
 +
-+@Composable
-+private fun TabChip(text: String, selected: Boolean, onClick: () -> Unit) {
-+    val shape = RoundedCornerShape(50)
-+    Box(Modifier.clip(shape).background(if (selected) Gold else Card.copy(alpha = 0.8f))
-+        .border(1.dp, if (selected) Gold else GoldDim.copy(alpha = 0.5f), shape)
-+        .clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp)) {
-+        Text(text, color = if (selected) Ink else Cream, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-+    }
-+}
-+
-+@Composable
-+private fun StatusLine(ok: Boolean, text: String) {
-+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 2.dp)) {
-+        Box(Modifier.size(8.dp).clip(CircleShape).background(if (ok) Gold else Blood))
-+        Text("  $text", color = if (ok) Cream else Muted, fontSize = 13.sp)
-+    }
-+}
-+
-+@Composable
-+private fun SetupProgress(s: SetupState) {
-+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Card).border(1.dp, GoldDim, RoundedCornerShape(14.dp)).padding(14.dp)) {
-+        Text(s.step, color = Cream, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-+        Spacer(Modifier.height(8.dp))
-+        LinearProgressIndicator(progress = { s.progress.coerceIn(0f, 1f) }, color = Gold, trackColor = Ink,
-+            modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)))
-+        Spacer(Modifier.height(6.dp))
-+        Row {
-+            Text(s.detail, color = Muted, fontSize = 11.sp, modifier = Modifier.weight(1f))
-+            Text("ОТМЕНА", color = GoldDim, fontSize = 11.sp, modifier = Modifier.clickable { s.running = false })
-+        }
-+    }
-+}
-+
-+@Composable
-+private fun Section(title: String, hint: String? = null) {
-+    Text(title.uppercase(), color = Gold, fontFamily = Serif, fontWeight = FontWeight.Bold, fontSize = 13.sp, letterSpacing = 3.sp,
-+        modifier = Modifier.padding(top = 6.dp))
-+    hint?.let { Text(it, color = Muted, fontSize = 11.sp, modifier = Modifier.padding(top = 2.dp)) }
-+    Spacer(Modifier.height(8.dp))
-+}
-+
-+@Composable
-+private fun <T> Segmented(options: List<Pair<T, String>>, value: T, onChange: (T) -> Unit) {
-+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Ink).border(1.dp, GoldDim.copy(alpha = 0.5f), RoundedCornerShape(12.dp)).padding(3.dp)) {
-+        options.forEach { (v, label) ->
-+            val sel = v == value
-+            Box(Modifier.weight(1f).clip(RoundedCornerShape(9.dp)).background(if (sel) Gold else Color.Transparent)
-+                .clickable { onChange(v) }.padding(vertical = 9.dp), contentAlignment = Alignment.Center) {
-+                Text(label, color = if (sel) Ink else Cream, fontSize = 12.sp, fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal, maxLines = 1)
-+            }
-+        }
-+    }
-+    Spacer(Modifier.height(12.dp))
-+}
-+
-+@Composable
-+private fun Toggle(title: String, hint: String, value: Boolean, onChange: (Boolean) -> Unit) {
-+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { onChange(!value) }.padding(vertical = 6.dp),
-+        verticalAlignment = Alignment.CenterVertically) {
-+        Column(Modifier.weight(1f)) {
-+            Text(title, color = Cream, fontSize = 14.sp)
-+            Text(hint, color = Muted, fontSize = 11.sp)
-+        }
-+        Switch(checked = value, onCheckedChange = onChange, colors = SwitchDefaults.colors(
-+            checkedThumbColor = Ink, checkedTrackColor = Gold, uncheckedThumbColor = Muted, uncheckedTrackColor = Ink, uncheckedBorderColor = GoldDim))
-+    }
-+}
-+
-+@Composable
-+private fun InfoRow(k: String, v: String) {
-+    Row(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
-+        Text(k, color = Muted, fontSize = 12.sp, modifier = Modifier.weight(1f))
-+        Text(v, color = Cream, fontSize = 12.sp)
-+    }
-+}
-+
-+// ---- tabs ------------------------------------------------------------------------------------
-+@Composable
-+private fun GraphicsTab(prefs: RemafPrefs, dev: DeviceInfo, onChange: () -> Unit) {
-+    val ctx = LocalContext.current
-+    var mode by remember { mutableStateOf(prefs.mode) }
-+    var res by remember { mutableIntStateOf(prefs.resHeight) }
-+    var fps by remember { mutableIntStateOf(prefs.fpsLimit) }
-+    var hud by remember { mutableStateOf(prefs.showFps) }
-+    var fg by remember { mutableStateOf(prefs.frameGen) }
-+    var stretch by remember { mutableStateOf(prefs.stretch) }
-+    val r = remember(mode, res, fps) { RemafGame.resolve(ctx, prefs) }
-+
-+    Section("Режим", "Подобран под ${dev.vendor.title} (${dev.gpuName}). Меняется в любой момент.")
-+    Segmented(listOf("speed" to "Скорость", "balance" to "Баланс", "quality" to "Качество"), mode) { mode = it; prefs.mode = it; onChange() }
-+    Section("Разрешение игры")
-+    Segmented(listOf(0 to "Авто", 540 to "540p", 720 to "720p", 900 to "900p", 1080 to "1080p"), res) { res = it; prefs.resHeight = it; onChange() }
-+    Section("Лимит кадров", "Ровные 30/45 часто приятнее скачущих 60 и греют телефон меньше.")
-+    Segmented(listOf(-1 to "Авто", 30 to "30", 45 to "45", 60 to "60", 0 to "Без"), fps) { fps = it; prefs.fpsLimit = it; onChange() }
-+    Toggle("Счётчик FPS", "Маленькая плашка в углу экрана", hud) { hud = it; prefs.showFps = it }
-+    Toggle("Растянуть на весь экран", "Без чёрных полос на вытянутых экранах", stretch) { stretch = it; prefs.stretch = it }
-+    Toggle("Генерация кадров (бета)", "Удваивает плавность на мощных телефонах; может добавить задержку", fg) { fg = it; prefs.frameGen = it }
-+    Spacer(Modifier.height(8.dp))
-+    Section("Итог для запуска")
-+    InfoRow("Разрешение", "${r.width} × ${r.height}")
-+    InfoRow("Лимит кадров", if (r.fps > 0) "${r.fps} FPS" else "нет")
-+    InfoRow("Транслятор x86", r.fexTitle)
-+    InfoRow("Видеодрайвер", RemafGame.driverTitle(if (prefs.driver == "auto") RemafGame.autoDriver(dev) else prefs.driver))
-+}
-+
-+@Composable
-+private fun ControlsTab(act: RemafActivity, prefs: RemafPrefs) {
-+    val ctx = LocalContext.current
-+    var sel by remember { mutableIntStateOf(prefs.controls) }
-+    Section("Раскладка при запуске", "В игре раскладку можно сменить из бокового меню (свайп от края).")
-+    listOf(
-+        1 to ("Пешком" to "Динамический стик слева, обзор свайпом справа, огонь/прицел под большой палец"),
-+        2 to ("За рулём" to "Крупные газ/тормоз/ручник, руль кнопками ◀ ▶ со скольжением пальца"),
-+        3 to ("Геймпад" to "Виртуальный Xbox-геймпад: в игре будут подсказки A/B/X/Y"),
-+    ).forEach { (id, t) ->
-+        val on = id == sel
-+        Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(14.dp))
-+            .background(if (on) CardHi else Card).border(1.dp, if (on) Gold else GoldDim.copy(alpha = 0.4f), RoundedCornerShape(14.dp))
-+            .clickable { sel = id; prefs.controls = id }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-+            Box(Modifier.size(34.dp).clip(CircleShape).border(2.dp, Gold, CircleShape).background(if (on) Gold else Ink), contentAlignment = Alignment.Center) {
-+                Text("$id", color = if (on) Ink else Gold, fontFamily = Serif, fontWeight = FontWeight.Bold)
-+            }
-+            Column(Modifier.padding(start = 12.dp).weight(1f)) {
-+                Text(t.first, color = Cream, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
-+                Text(t.second, color = Muted, fontSize = 11.sp)
-+            }
-+        }
-+    }
-+    Spacer(Modifier.height(10.dp))
-+    NoirButton("РЕДАКТОР РАСКЛАДКИ") {
-+        InputControlsManager(ctx).getProfiles()
-+        act.startActivity(Intent(act, ControlsEditorActivity::class.java).putExtra("profile_id", sel))
-+    }
-+    Spacer(Modifier.height(8.dp))
-+    NoirButton("СБРОСИТЬ ЭТУ РАСКЛАДКУ") {
-+        runCatching {
-+            val dst = File(InputControlsManager.getProfilesDir(ctx), "controls-$sel.icp")
-+            ctx.assets.open("inputcontrols/profiles/controls-$sel.icp").use { i -> dst.outputStream().use { i.copyTo(it) } }
-+        }
-+    }
-+    Spacer(Modifier.height(10.dp))
-+    Text("В редакторе: перетаскивайте кнопки, меняйте размер, клавишу, форму; прозрачность и автоскрытие — в меню игры.",
-+        color = Muted, fontSize = 11.sp)
-+}
-+
-+@Composable
-+private fun EngineTab(prefs: RemafPrefs, ready: Boolean, busy: Boolean, onInstall: () -> Unit, onChange: () -> Unit) {
-+    val ctx = LocalContext.current
-+    var engine by remember { mutableStateOf(prefs.engine) }
-+    var driver by remember { mutableStateOf(prefs.driver) }
-+    val dev = remember { RemafDevice.get(ctx) }
-+    Section("Движок совместимости", "Оба собраны под ARM64. Сохранения общие — переключать можно свободно.")
-+    RemafSetup.ENGINES.forEach { e ->
-+        val on = e.id == engine
-+        val installed = remember(e.id, ready, busy) { RemafSetup.installedEngine(ctx, e) != null }
-+        Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(14.dp))
-+            .background(if (on) CardHi else Card).border(1.dp, if (on) Gold else GoldDim.copy(alpha = 0.4f), RoundedCornerShape(14.dp))
-+            .clickable { engine = e.id; prefs.engine = e.id; onChange() }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-+            Column(Modifier.weight(1f)) {
-+                Text(e.title, color = Cream, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
-+                Text(e.subtitle, color = Muted, fontSize = 11.sp)
-+            }
-+            Text(if (installed) "установлен" else "${e.payload.size / 1_048_576} МБ", color = if (installed) Gold else Muted, fontSize = 11.sp)
-+        }
-+    }
-+    if (!ready && !busy) { Spacer(Modifier.height(6.dp)); NoirButton("СКАЧАТЬ И УСТАНОВИТЬ", primary = true, onClick = onInstall) }
-+    Spacer(Modifier.height(10.dp))
-+    Section("Видеодрайвер", if (dev.isAdreno) "Adreno: Turnip быстрее на 6xx/7xx, на 8xx надёжнее системный." else "Для ${dev.gpuName} используется системный драйвер через оптимизированную обёртку.")
-+    if (dev.isAdreno) Segmented(listOf("auto" to "Авто", "turnip" to "Turnip", "v819" to "QC 819", "system" to "Системный"), driver) {
-+        driver = it; prefs.driver = it; onChange()
-+    }
-+}
-+
-+@Composable
-+private fun GameTab(prefs: RemafPrefs, exe: File?, onPick: () -> Unit, onReset: () -> Unit) {
-+    Section("Папка с игрой", "Нужна ПК-версия Mafia II (папка, в которой есть pc/mafia2.exe).")
-+    InfoRow("Путь", prefs.gameDir.ifEmpty { "не выбрана" })
-+    InfoRow("Издание", exe?.let { if (RemafGame.isDefinitive(it)) "Definitive Edition" else "Classic" } ?: "—")
-+    Spacer(Modifier.height(10.dp))
-+    NoirButton("ВЫБРАТЬ ДРУГУЮ ПАПКУ", onClick = onPick)
-+    Spacer(Modifier.height(8.dp))
-+    NoirButton("ИСКАТЬ АВТОМАТИЧЕСКИ", onClick = onReset)
-+    Spacer(Modifier.height(12.dp))
-+    Text("Совет: если игра на SD-карте, всё работает, но с внутренней памяти загрузки быстрее.", color = Muted, fontSize = 11.sp)
-+}
-+
-+@Composable
-+private fun AboutTab(act: RemafActivity) {
-+    var licenses by remember { mutableStateOf(false) }
-+    Section("ReMaf2 X")
-+    Text("Лаунчер Mafia II для Android: запуск ПК-версии игры через слой совместимости Windows с готовыми настройками под Snapdragon, Dimensity и другие чипы.",
-+        color = Cream, fontSize = 13.sp)
-+    Spacer(Modifier.height(10.dp))
-+    InfoRow("Версия", runCatching { act.packageManager.getPackageInfo(act.packageName, 0).versionName }.getOrNull() ?: "")
-+    InfoRow("Автор сборки", "Rommy · Telegram @rommy_apps")
-+    Spacer(Modifier.height(10.dp))
-+    NoirButton("TELEGRAM-КАНАЛ") { runCatching { act.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/rommy_apps"))) } }
-+    Spacer(Modifier.height(8.dp))
-+    NoirButton(if (licenses) "СКРЫТЬ ЛИЦЕНЗИИ" else "ЛИЦЕНЗИИ И ИСХОДНЫЙ КОД") { licenses = !licenses }
-+    if (licenses) {
-+        Spacer(Modifier.height(10.dp))
-+        Text(LICENSES, color = Muted, fontSize = 11.sp, lineHeight = 15.sp)
-+    }
-+    Spacer(Modifier.height(10.dp))
-+    Text("Игра не входит в комплект: используйте свою лицензионную копию.", color = Muted, fontSize = 11.sp)
-+}
-+
-+private const val LICENSES = """Приложение — производная работа и распространяется на условиях GNU GPL v3.
-+Исходный код этой сборки: github.com/romanludenberg17-bit/fallout-droid-native-port (папка mafia2-px).
-+
-+Основано на:
-+• Bannerlator (The412Banner) — GPL-3.0
-+• Winlator (brunodev85) — GPL-3.0
-+• Wine и собранные на его основе слои совместимости — LGPL-2.1
-+• DXVK — zlib/libpng
-+• VKD3D (D3D12 → Vulkan) — LGPL-2.1
-+• FEX-Emu — MIT
-+• Box64 — MIT
-+• Mesa (Turnip) — MIT
-+• PulseAudio — LGPL-2.1
-+• zstd — BSD
++Использованы: Bannerlator, Winlator — GPL-3.0 · Wine — LGPL-2.1 · DXVK — zlib · VKD3D — LGPL-2.1 · FEX — MIT · Box64 — MIT · Mesa — MIT · PulseAudio — LGPL-2.1 · zstd — BSD.
 +
 +Mafia II © 2K Games / Take-Two Interactive. Проект не связан с правообладателями."""
 diff --git a/app/src/main/java/com/rommy/remaf/RemafDevice.kt b/app/src/main/java/com/rommy/remaf/RemafDevice.kt
@@ -751,10 +933,10 @@ index 0000000..fe47566
 +}
 diff --git a/app/src/main/java/com/rommy/remaf/RemafGame.kt b/app/src/main/java/com/rommy/remaf/RemafGame.kt
 new file mode 100644
-index 0000000..f889c1c
+index 0000000..9c3a775
 --- /dev/null
 +++ b/app/src/main/java/com/rommy/remaf/RemafGame.kt
-@@ -0,0 +1,245 @@
+@@ -0,0 +1,246 @@
 +package com.rommy.remaf
 +
 +import android.content.Context
@@ -998,14 +1180,272 @@ index 0000000..f889c1c
 +            .putExtra("container_id", c.id)
 +            .putExtra("shortcut_path", f.absolutePath)
 +            .putExtra("shortcut_name", "Mafia II")
++            .putExtra("remaf", true)
++    }
++}
+diff --git a/app/src/main/java/com/rommy/remaf/RemafInGame.kt b/app/src/main/java/com/rommy/remaf/RemafInGame.kt
+new file mode 100644
+index 0000000..a2a1061
+--- /dev/null
++++ b/app/src/main/java/com/rommy/remaf/RemafInGame.kt
+@@ -0,0 +1,251 @@
++package com.rommy.remaf
++
++import android.app.Activity
++import android.os.SystemClock
++import android.view.View
++import android.view.ViewGroup
++import android.widget.FrameLayout
++import androidx.compose.animation.core.*
++import androidx.compose.foundation.background
++import androidx.compose.foundation.border
++import androidx.compose.foundation.clickable
++import androidx.compose.foundation.interaction.MutableInteractionSource
++import androidx.compose.foundation.layout.*
++import androidx.compose.foundation.shape.CircleShape
++import androidx.compose.foundation.shape.RoundedCornerShape
++import androidx.compose.material.icons.Icons
++import androidx.compose.material.icons.rounded.*
++import androidx.compose.material3.*
++import androidx.compose.runtime.*
++import androidx.compose.ui.Alignment
++import androidx.compose.ui.Modifier
++import androidx.compose.ui.draw.clip
++import androidx.compose.ui.graphics.Brush
++import androidx.compose.ui.graphics.Color
++import androidx.compose.ui.graphics.vector.ImageVector
++import androidx.compose.ui.platform.ComposeView
++import androidx.compose.ui.platform.ViewCompositionStrategy
++import androidx.compose.ui.text.TextStyle
++import androidx.compose.ui.text.font.FontWeight
++import androidx.compose.ui.text.style.TextAlign
++import androidx.compose.ui.unit.dp
++import androidx.compose.ui.unit.sp
++import com.winlator.star.core.Phase
++import com.winlator.star.core.PreloaderState
++import kotlinx.coroutines.delay
++
++/**
++ * The game screen as the player sees it when started from ReMaf2 X: our own loading screen and pause
++ * menu instead of the base app's technical launch checklist and settings drawer. Nothing here names
++ * the runtime underneath — the player only ever sees "Mafia II".
++ */
++object RemafInGame {
++    /** Set by the game activity from the launch intent (extra "remaf"). */
++    @JvmStatic var active = false
++    /** Run by the on-screen "game menu" button (Binding.OPEN_GAME_MENU). */
++    @JvmStatic var onRequestMenu: Runnable? = null
++
++    interface Host {
++        fun resumeGame()
++        fun currentLayout(): Int
++        fun selectLayout(id: Int)
++        fun editLayout()
++        fun controlsVisible(): Boolean
++        fun setControlsVisible(visible: Boolean)
++        fun opacity(): Float
++        fun setOpacity(value: Float)
++        fun keyboard()
++        fun exitGame()
++    }
++
++    private var menuView: ComposeView? = null
++    private val open = mutableStateOf(false)
++
++    @JvmStatic fun isMenuOpen() = open.value
++
++    @JvmStatic fun attachLoading(activity: Activity) {
++        val v = ComposeView(activity).apply {
++            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
++            setContent { MaterialTheme(colorScheme = darkColorScheme(primary = Gold)) { RemafLoading() } }
++        }
++        (activity.window.decorView as ViewGroup).addView(v, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
++    }
++
++    @JvmStatic fun attachMenu(activity: Activity, host: Host) {
++        val v = ComposeView(activity).apply {
++            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
++            setContent { MaterialTheme(colorScheme = darkColorScheme(primary = Gold)) { PauseMenu(host) } }
++            visibility = View.GONE
++        }
++        (activity.window.decorView as ViewGroup).addView(v, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
++        menuView = v
++    }
++
++    @JvmStatic fun openMenu() { open.value = true; menuView?.visibility = View.VISIBLE; menuView?.bringToFront() }
++    @JvmStatic fun closeMenu() { open.value = false; menuView?.visibility = View.GONE }
++    @JvmStatic fun detach() { menuView = null; open.value = false; active = false; onRequestMenu = null }
++}
++
++// ---- loading screen ---------------------------------------------------------------------------------
++@Composable
++internal fun RemafLoading() {
++    val ui by PreloaderState.ui.collectAsState()
++    val u = ui ?: return
++    val started = remember { SystemClock.elapsedRealtime() }
++    var slow by remember { mutableStateOf(false) }
++    LaunchedEffect(u.phase) { delay(25_000); slow = true }
++    val exiting = u.exitSince > 0L
++    val label = when {
++        exiting -> "Сохранение и выход…"
++        u.phase == Phase.FAILED -> "Не удалось запустить игру"
++        u.phase == Phase.GUEST && !u.centered -> "Запуск Mafia II…"
++        u.centered -> "Подождите…"
++        else -> when (u.stepIndex) { 0, 1 -> "Подготовка…"; 2 -> "Загрузка графики…"; 3 -> "Почти готово…"; else -> "Запуск Mafia II…" }
++    }
++    val progress = when {
++        u.phase == Phase.SETUP && u.stepTotal > 0 -> (u.stepIndex.coerceAtLeast(0).toFloat() / (u.stepTotal + 1)).coerceIn(0.05f, 1f)
++        else -> -1f
++    }
++    Box(Modifier.fillMaxSize().background(Ink).clickable(remember { MutableInteractionSource() }, null) {}) {
++        CityBackdrop(Modifier.fillMaxSize())
++        Column(Modifier.align(Alignment.CenterStart).padding(start = 48.dp)) {
++            Text("MAFIA", style = TextStyle(brush = GoldBrush), fontFamily = Serif, fontWeight = FontWeight.Black, fontSize = 64.sp, letterSpacing = 12.sp)
++            Row(verticalAlignment = Alignment.CenterVertically) {
++                Box(Modifier.width(48.dp).height(1.5.dp).background(GoldDim))
++                Text("  II  ", style = TextStyle(brush = GoldBrush), fontFamily = Serif, fontWeight = FontWeight.Black, fontSize = 30.sp)
++                Box(Modifier.width(48.dp).height(1.5.dp).background(GoldDim))
++            }
++        }
++        Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(horizontal = 48.dp, vertical = 30.dp)) {
++            if (u.phase == Phase.FAILED) {
++                Text(label, color = Cream, fontWeight = FontWeight.Bold, fontSize = 18.sp)
++                Spacer(Modifier.height(4.dp))
++                Text("Попробуйте в лаунчере: Графика → профиль «Скорость» или другое ядро. Если не помогло — пришлите файл лога автору.",
++                    color = Muted, fontSize = 12.sp)
++                Spacer(Modifier.height(12.dp))
++                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
++                    SmallPill("Закрыть", Icons.Rounded.Close, primary = true) { PreloaderState.onClose?.run() }
++                    if (u.failure?.logDir != null) SmallPill("Папка с логом", Icons.Rounded.Description) { PreloaderState.onOpenLog?.run() }
++                }
++            } else {
++                Row(verticalAlignment = Alignment.CenterVertically) {
++                    Text(label, color = Cream, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
++                    if (u.cancellable && !exiting) SmallPill("Отмена", Icons.Rounded.Close) { PreloaderState.onCancel?.run() }
++                }
++                Spacer(Modifier.height(10.dp))
++                if (progress >= 0f) {
++                    val p by animateFloatAsState(progress, tween(600), label = "p")
++                    LinearProgressIndicator(progress = { p }, color = Gold, trackColor = Color(0x33E0B65E),
++                        modifier = Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)))
++                } else if (StaticUi) {
++                    LinearProgressIndicator(progress = { 0.5f }, color = Gold, trackColor = Color(0x33E0B65E),
++                        modifier = Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)))
++                } else {
++                    LinearProgressIndicator(color = Gold, trackColor = Color(0x33E0B65E),
++                        modifier = Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)))
++                }
++                Spacer(Modifier.height(8.dp))
++                Text(if (slow && !exiting) "Первый запуск дольше обычного — до пары минут. Дальше будет быстрее."
++                     else "Совет: кнопка ❚❚ в игре открывает меню — раскладки, прозрачность кнопок, выход.",
++                    color = Muted, fontSize = 11.sp)
++            }
++        }
++    }
++}
++
++@Composable
++private fun SmallPill(text: String, icon: ImageVector, primary: Boolean = false, onClick: () -> Unit) {
++    Row(Modifier.clip(RoundedCornerShape(50)).background(if (primary) Gold else Color(0xCC1D1A1E))
++        .border(1.dp, if (primary) GoldLight else GoldDim, RoundedCornerShape(50)).clickable(onClick = onClick)
++        .padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
++        Icon(icon, null, tint = if (primary) Ink else Gold, modifier = Modifier.size(16.dp))
++        Spacer(Modifier.width(6.dp))
++        Text(text, color = if (primary) Ink else Cream, fontSize = 12.sp, fontWeight = FontWeight.Bold)
++    }
++}
++
++// ---- pause menu ---------------------------------------------------------------------------------------
++@Composable
++internal fun PauseMenu(host: RemafInGame.Host) {
++    var layout by remember { mutableIntStateOf(host.currentLayout()) }
++    var visible by remember { mutableStateOf(host.controlsVisible()) }
++    var opacity by remember { mutableFloatStateOf(host.opacity()) }
++    var confirmExit by remember { mutableStateOf(false) }
++    LaunchedEffect(RemafInGame.isMenuOpen()) {
++        layout = host.currentLayout(); visible = host.controlsVisible(); opacity = host.opacity(); confirmExit = false
++    }
++    Box(Modifier.fillMaxSize().background(Color(0xD90B0A0C)).clickable(remember { MutableInteractionSource() }, null) { host.resumeGame() }) {
++        Row(Modifier.fillMaxSize().padding(horizontal = 40.dp, vertical = 22.dp), verticalAlignment = Alignment.CenterVertically) {
++            // left: title + main actions
++            Column(Modifier.weight(0.42f)) {
++                Text("ПАУЗА", style = TextStyle(brush = GoldBrush), fontFamily = Serif, fontWeight = FontWeight.Black, fontSize = 44.sp, letterSpacing = 8.sp)
++                Text("Mafia II", color = Muted, fontSize = 13.sp, letterSpacing = 3.sp)
++                Spacer(Modifier.height(22.dp))
++                MenuButton("ПРОДОЛЖИТЬ", Icons.Rounded.PlayArrow, primary = true) { host.resumeGame() }
++                Spacer(Modifier.height(10.dp))
++                MenuButton("КЛАВИАТУРА", Icons.Rounded.Keyboard) { host.resumeGame(); host.keyboard() }
++                Spacer(Modifier.height(10.dp))
++                if (!confirmExit) MenuButton("ВЫЙТИ ИЗ ИГРЫ", Icons.Rounded.ExitToApp) { confirmExit = true }
++                else MenuButton("ТОЧНО ВЫЙТИ? НЕСОХРАНЁННОЕ ПРОПАДЁТ", Icons.Rounded.Warning, danger = true) { host.exitGame() }
++            }
++            Spacer(Modifier.width(36.dp))
++            // right: controls card
++            Column(Modifier.weight(0.58f).clip(RoundedCornerShape(22.dp)).background(Glass)
++                .border(1.dp, GoldDim.copy(alpha = 0.4f), RoundedCornerShape(22.dp))
++                .clickable(remember { MutableInteractionSource() }, null) {}.padding(18.dp)) {
++                Text("УПРАВЛЕНИЕ", color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
++                Spacer(Modifier.height(10.dp))
++                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
++                    listOf(Triple(1, Icons.Rounded.DirectionsWalk, "Пешком"), Triple(2, Icons.Rounded.DirectionsCar, "За рулём"),
++                        Triple(3, Icons.Rounded.SportsEsports, "Геймпад")).forEach { (id, icon, title) ->
++                        val sel = id == layout
++                        Column(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(if (sel) Gold else Card)
++                            .border(1.dp, if (sel) GoldLight else GoldDim.copy(alpha = 0.4f), RoundedCornerShape(16.dp))
++                            .clickable { layout = id; host.selectLayout(id); visible = true }.padding(vertical = 12.dp),
++                            horizontalAlignment = Alignment.CenterHorizontally) {
++                            Icon(icon, null, tint = if (sel) Ink else Gold, modifier = Modifier.size(28.dp))
++                            Spacer(Modifier.height(4.dp))
++                            Text(title, color = if (sel) Ink else Cream, fontSize = 12.sp, fontWeight = FontWeight.Bold)
++                        }
++                    }
++                }
++                Spacer(Modifier.height(14.dp))
++                Row(verticalAlignment = Alignment.CenterVertically) {
++                    Icon(Icons.Rounded.Opacity, null, tint = Gold, modifier = Modifier.size(20.dp))
++                    Spacer(Modifier.width(10.dp))
++                    Text("Прозрачность кнопок", color = Cream, fontSize = 13.sp, modifier = Modifier.weight(1f))
++                    Text("${(opacity * 100).toInt()}%", color = Gold, fontSize = 13.sp, fontWeight = FontWeight.Bold)
++                }
++                Slider(value = opacity, onValueChange = { opacity = it; host.setOpacity(it) }, valueRange = 0.15f..1f,
++                    colors = SliderDefaults.colors(thumbColor = Gold, activeTrackColor = Gold, inactiveTrackColor = Color(0x33E0B65E)))
++                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { visible = !visible; host.setControlsVisible(visible) }
++                    .padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
++                    Icon(if (visible) Icons.Rounded.Visibility else Icons.Rounded.VisibilityOff, null, tint = Gold, modifier = Modifier.size(20.dp))
++                    Spacer(Modifier.width(10.dp))
++                    Text("Показывать кнопки", color = Cream, fontSize = 13.sp, modifier = Modifier.weight(1f))
++                    Switch(checked = visible, onCheckedChange = { visible = it; host.setControlsVisible(it) }, colors = SwitchDefaults.colors(
++                        checkedThumbColor = Ink, checkedTrackColor = Gold, uncheckedThumbColor = Muted, uncheckedTrackColor = Ink, uncheckedBorderColor = GoldDim))
++                }
++                Spacer(Modifier.height(8.dp))
++                MenuButton("НАСТРОИТЬ КНОПКИ", Icons.Rounded.Edit, small = true) { host.editLayout() }
++            }
++        }
++    }
++}
++
++@Composable
++private fun MenuButton(text: String, icon: ImageVector, primary: Boolean = false, danger: Boolean = false, small: Boolean = false, onClick: () -> Unit) {
++    val bg = when {
++        primary -> Brush.horizontalGradient(listOf(GoldLight, Gold, Color(0xFFB0843A)))
++        danger -> Brush.horizontalGradient(listOf(Color(0xFF5A1E1C), Color(0xFF3A1413)))
++        else -> Brush.horizontalGradient(listOf(CardHi, Card))
++    }
++    Row(Modifier.fillMaxWidth().height(if (small) 46.dp else 54.dp).clip(RoundedCornerShape(50)).background(bg)
++        .border(1.dp, if (primary) GoldLight else if (danger) Blood else GoldDim.copy(alpha = 0.6f), RoundedCornerShape(50))
++        .clickable(onClick = onClick).padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
++        Icon(icon, null, tint = if (primary) Ink else if (danger) Cream else Gold, modifier = Modifier.size(22.dp))
++        Spacer(Modifier.width(12.dp))
++        Text(text, color = if (primary) Ink else Cream, fontWeight = FontWeight.Bold, fontSize = if (small) 13.sp else 15.sp,
++            letterSpacing = 1.5.sp, maxLines = 1, textAlign = TextAlign.Start)
 +    }
 +}
 diff --git a/app/src/main/java/com/rommy/remaf/RemafSetup.kt b/app/src/main/java/com/rommy/remaf/RemafSetup.kt
 new file mode 100644
-index 0000000..2246462
+index 0000000..cfac878
 --- /dev/null
 +++ b/app/src/main/java/com/rommy/remaf/RemafSetup.kt
-@@ -0,0 +1,200 @@
+@@ -0,0 +1,209 @@
 +package com.rommy.remaf
 +
 +import android.content.Context
@@ -1037,23 +1477,23 @@ index 0000000..2246462
 +
 +    val SYSTEM_PAYLOADS = listOf(
 +        Payload("imagefs.tar.zst", REL + "base-assets-v1/imagefs.tar.zst", 193_425_249L,
-+            "7838756e6a05c91afff68f4bf12aa2780f815877753f8dd354e203e99b9caf8a", "Система"),
++            "7838756e6a05c91afff68f4bf12aa2780f815877753f8dd354e203e99b9caf8a", "Основные файлы"),
 +        Payload("container_pattern_common.tzst", RAW + "container_pattern_common.tzst", 84_107_767L,
-+            "808c79053547b38518b0c614ba7167dcbaf22a0961513238814d236fce70dd47", "Шаблон Windows"),
++            "808c79053547b38518b0c614ba7167dcbaf22a0961513238814d236fce70dd47", "Профиль игры"),
 +        Payload("wincomponents/direct3d.tzst", RAW + "wincomponents/direct3d.tzst", 31_207_067L,
-+            "149d55436e050bfa3fe8caf650cb97ddb2bc9fa99cd96869bd2bc4977b708fb5", "Компоненты DirectX"),
++            "149d55436e050bfa3fe8caf650cb97ddb2bc9fa99cd96869bd2bc4977b708fb5", "Графические компоненты"),
 +        Payload("graphics_driver/extra_libs.tzst", RAW + "graphics_driver/extra_libs.tzst", 24_281_414L,
-+            "dc35439170e1101c9220dd690ab89a713393c2a1c2c412d49f61a810aaddf463", "Графические библиотеки"),
++            "dc35439170e1101c9220dd690ab89a713393c2a1c2c412d49f61a810aaddf463", "Видеобиблиотеки"),
 +    )
 +
 +    val ENGINES = listOf(
-+        Engine("dd", "Движок DD", "Максимальная производительность · рекомендуется",
++        Engine("dd", "Ядро DD", "Максимальная производительность · рекомендуется",
 +            Payload(null, REL + "bionic-layers-20261129-v19/DroidDeck-proton-11.0-14.1-arm64ec.wcp", 119_463_787L,
-+                "c968d9c66c2923ad9761f6bfb754e02e1dfe188222777f807a7425607b2f2ea5", "Движок DD"),
++                "c968d9c66c2923ad9761f6bfb754e02e1dfe188222777f807a7425607b2f2ea5", "Ядро DD"),
 +            "11.0-14.1-arm64ec"),
-+        Engine("exp", "Движок Experimental", "Свежая ветка · если DD ведёт себя странно",
++        Engine("exp", "Ядро Experimental", "Свежая ветка · если с DD что-то не так",
 +            Payload(null, REL + "bionic-layers-20261129-v19/proton-11.0-3-arm64ec.wcp", 117_664_240L,
-+                "bebf3122330d0df9ab98da3b9c79a9a5ac6af186e3e34f2fbc6e9f68eb4b0e04", "Движок Experimental"),
++                "bebf3122330d0df9ab98da3b9c79a9a5ac6af186e3e34f2fbc6e9f68eb4b0e04", "Ядро Experimental"),
 +            "11.0-3-arm64ec"),
 +    )
 +
@@ -1070,6 +1510,15 @@ index 0000000..2246462
 +    }
 +
 +    fun systemDownloadsReady(ctx: Context) = SYSTEM_PAYLOADS.all { payloadReady(ctx, it) }
++
++    /**
++     * Everything the game needs is on the device. The system archive is deleted after it is unpacked,
++     * so it counts as present once the image is valid (v1.0.0 asked for it forever: "finish setup" loop).
++     */
++    fun isInstalled(ctx: Context, e: Engine): Boolean =
++        imageFsReady(ctx) &&
++            SYSTEM_PAYLOADS.all { it.asset == IMAGEFS || payloadReady(ctx, it) } &&
++            installedEngine(ctx, e) != null
 +
 +    fun imageFsReady(ctx: Context): Boolean {
 +        val fs = ImageFs.find(ctx)
@@ -1206,6 +1655,121 @@ index 0000000..2246462
 +
 +    fun freeSpaceBytes(ctx: Context): Long = ctx.filesDir.usableSpace
 +}
+diff --git a/app/src/main/java/com/winlator/star/XServerDisplayActivity.java b/app/src/main/java/com/winlator/star/XServerDisplayActivity.java
+index 831298b..fa44991 100644
+--- a/app/src/main/java/com/winlator/star/XServerDisplayActivity.java
++++ b/app/src/main/java/com/winlator/star/XServerDisplayActivity.java
+@@ -2233,7 +2233,9 @@ public class XServerDisplayActivity extends AppCompatActivity {
+         getWindow().setAttributes(params);
+         
+         setContentView(R.layout.xserver_display_activity);
+-        com.winlator.star.ui.PreloaderOverlayHelper.attach(this);
++        com.rommy.remaf.RemafInGame.setActive(getIntent().getBooleanExtra("remaf", false));
++        if (com.rommy.remaf.RemafInGame.getActive()) com.rommy.remaf.RemafInGame.attachLoading(this);
++        else com.winlator.star.ui.PreloaderOverlayHelper.attach(this);
+ 
+         preloaderDialog = new PreloaderDialog(this);
+         // Route the failure card's buttons back to this activity (cleared in onDestroy).
+@@ -2815,6 +2817,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
+ 
+         ComposeView drawerComposeView = findViewById(R.id.XServerDrawerComposeView);
+         XServerDrawerKt.setupComposeView(drawerComposeView);
++        if (com.rommy.remaf.RemafInGame.getActive()) attachRemafMenu();
+ 
+         // Dialog host: a full-size ComposeView on top of the game surface for
+         // in-game dialogs and floating overlays (magnifier, FSR panel).
+@@ -8076,6 +8079,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
+ 
+     @Override
+     protected void onDestroy() {
++        com.rommy.remaf.RemafInGame.detach();
+         sessionInForeground = false;
+         if (accountGameSessionCounted) {
+             accountGameSessionCounted = false;
+@@ -8242,6 +8246,10 @@ public class XServerDisplayActivity extends AppCompatActivity {
+             return;
+         }
+         if (environment != null) {
++            if (com.rommy.remaf.RemafInGame.getActive() && com.rommy.remaf.RemafInGame.isMenuOpen()) {
++                com.rommy.remaf.RemafInGame.closeMenu();
++                return;
++            }
+             // The keyboard panel is closed first; the next Back goes on as usual.
+             if (guestKeyboard != null && guestKeyboard.isOpen()) {
+                 guestKeyboard.userClose();
+@@ -8276,8 +8284,64 @@ public class XServerDisplayActivity extends AppCompatActivity {
+         }
+     }
+ 
++    /** ReMaf2 X: our own pause menu replaces the drawer for games started from the launcher. */
++    private boolean toggleRemafMenu() {
++        if (!com.rommy.remaf.RemafInGame.getActive()) return false;
++        if (com.rommy.remaf.RemafInGame.isMenuOpen()) com.rommy.remaf.RemafInGame.closeMenu();
++        else {
++            releasePointerCaptureIfNeeded("remaf-menu");
++            if (inputControlsView != null) inputControlsView.releaseAllInputs();
++            com.rommy.remaf.RemafInGame.openMenu();
++        }
++        return true;
++    }
++
++    private void attachRemafMenu() {
++        com.rommy.remaf.RemafInGame.setOnRequestMenu(() -> { if (environment != null) toggleRemafMenu(); });
++        com.rommy.remaf.RemafInGame.attachMenu(this, new com.rommy.remaf.RemafInGame.Host() {
++            @Override public void resumeGame() { com.rommy.remaf.RemafInGame.closeMenu(); }
++            @Override public int currentLayout() {
++                ControlsProfile p = inputControlsView != null ? inputControlsView.getProfile() : null;
++                return p != null ? p.id : 0;
++            }
++            @Override public void selectLayout(int id) {
++                if (inputControlsManager == null || inputControlsView == null) return;
++                ControlsProfile p = inputControlsManager.getProfile(id);
++                if (p == null) return;
++                showInputControls(p);
++                inputControlsView.setShowTouchscreenControls(true);
++                inputControlsView.invalidate();
++            }
++            @Override public void editLayout() {
++                if (inputControlsManager == null || inputControlsView == null) return;
++                com.rommy.remaf.RemafInGame.closeMenu();
++                int id = currentLayout();
++                ArrayList<ControlsProfile> list = inputControlsManager.getProfiles(true);
++                for (int i = 0; i < list.size(); i++) {
++                    if (list.get(i).id == id) { openInGameControlsEditorFromDialog(i + 1); return; }
++                }
++            }
++            @Override public boolean controlsVisible() {
++                return inputControlsView != null && inputControlsView.getVisibility() == View.VISIBLE && inputControlsView.isShowTouchscreenControls();
++            }
++            @Override public void setControlsVisible(boolean visible) {
++                if (inputControlsView == null) return;
++                inputControlsView.setShowTouchscreenControls(visible);
++                inputControlsView.invalidate();
++            }
++            @Override public float opacity() { return inputControlsView != null ? inputControlsView.getOverlayOpacity() : 0.6f; }
++            @Override public void setOpacity(float value) {
++                if (inputControlsView != null) inputControlsView.setOverlayOpacity(value);
++                preferences.edit().putFloat("overlay_opacity", value).apply();
++            }
++            @Override public void keyboard() { showGuestKeyboard(); }
++            @Override public void exitGame() { com.rommy.remaf.RemafInGame.closeMenu(); exit(); }
++        });
++    }
++
+     /** Opens the in-game menu of the current interface style: the drawer, or the Deck full game menu. */
+     private void openInGameMenu() {
++        if (toggleRemafMenu()) return;
+         if (deckInGameView != null) com.winlator.star.ui.deck.DeckInGameState.INSTANCE.openMenu();
+         else drawerLayout.openDrawer(GravityCompat.START);
+     }
+@@ -8856,6 +8920,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
+     }
+ 
+     private void openXServerDrawer() {
++        if (environment != null && toggleRemafMenu()) return;
+         if (environment != null) {
+             releasePointerCaptureIfNeeded("open-drawer/shortcut");
+             if (!drawerLayout.isDrawerOpen(GravityCompat.START)) {
 diff --git a/app/src/main/java/com/winlator/star/core/FileUtils.java b/app/src/main/java/com/winlator/star/core/FileUtils.java
 index 76e3df3..6b77c2f 100644
 --- a/app/src/main/java/com/winlator/star/core/FileUtils.java
@@ -1320,8 +1884,358 @@ index 41c2147..7cb8e05 100644
          else
              return "Wine "+fullVersion()+(this == MAIN_WINE_VERSION ? " (Custom)" : "");
      }
+diff --git a/app/src/main/java/com/winlator/star/inputcontrols/Binding.java b/app/src/main/java/com/winlator/star/inputcontrols/Binding.java
+index ea89955..902fdc2 100644
+--- a/app/src/main/java/com/winlator/star/inputcontrols/Binding.java
++++ b/app/src/main/java/com/winlator/star/inputcontrols/Binding.java
+@@ -1,101 +1,103 @@
+-package com.winlator.star.inputcontrols;
+-
+-import androidx.annotation.NonNull;
+-
+-import com.winlator.star.xserver.Pointer;
+-import com.winlator.star.xserver.XKeycode;
+-
+-import java.util.ArrayList;
+-
+-public enum Binding {
+-    NONE, MOUSE_LEFT_BUTTON, MOUSE_MIDDLE_BUTTON, MOUSE_RIGHT_BUTTON, MOUSE_MOVE_LEFT, MOUSE_MOVE_RIGHT, MOUSE_MOVE_UP, MOUSE_MOVE_DOWN, MOUSE_SCROLL_UP, MOUSE_SCROLL_DOWN, KEY_UP, KEY_RIGHT, KEY_DOWN, KEY_LEFT, KEY_ENTER, KEY_ESC, KEY_BKSP, KEY_DEL, KEY_TAB, KEY_SPACE, KEY_CTRL_L, KEY_CTRL_R, KEY_INSERT, KEY_SHIFT_L, KEY_SHIFT_R, KEY_ALT_L, KEY_ALT_R, KEY_HOME, KEY_END, KEY_PRTSCN, KEY_PG_UP, KEY_PG_DOWN, KEY_CAPS_LOCK, KEY_NUM_LOCK, KEY_0, KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, KEY_A, KEY_B, KEY_C, KEY_D, KEY_E, KEY_F, KEY_G, KEY_H, KEY_I, KEY_J, KEY_K, KEY_L, KEY_M, KEY_N, KEY_O, KEY_P, KEY_Q, KEY_R, KEY_S, KEY_T, KEY_U, KEY_V, KEY_W, KEY_X, KEY_Y, KEY_Z, KEY_BRACKET_LEFT, KEY_BRACKET_RIGHT, KEY_BACKSLASH, KEY_SLASH, KEY_SEMICOLON, KEY_COMMA, KEY_PERIOD, KEY_APOSTROPHE, KEY_KP_ADD, KEY_MINUS, KEY_GRAVE, KEY_F1, KEY_F2, KEY_F3, KEY_F4, KEY_F5, KEY_F6, KEY_F7, KEY_F8, KEY_F9, KEY_F10, KEY_F11, KEY_F12, KEY_KP_0, KEY_KP_1, KEY_KP_2, KEY_KP_3, KEY_KP_4, KEY_KP_5, KEY_KP_6, KEY_KP_7, KEY_KP_8, KEY_KP_9, GAMEPAD_BUTTON_A, GAMEPAD_BUTTON_B, GAMEPAD_BUTTON_X, GAMEPAD_BUTTON_Y, GAMEPAD_BUTTON_L1, GAMEPAD_BUTTON_R1, GAMEPAD_BUTTON_SELECT, GAMEPAD_BUTTON_START, GAMEPAD_BUTTON_L3, GAMEPAD_BUTTON_R3, GAMEPAD_BUTTON_L2, GAMEPAD_BUTTON_R2, GAMEPAD_LEFT_THUMB_UP, GAMEPAD_LEFT_THUMB_RIGHT, GAMEPAD_LEFT_THUMB_DOWN, GAMEPAD_LEFT_THUMB_LEFT, GAMEPAD_RIGHT_THUMB_UP, GAMEPAD_RIGHT_THUMB_RIGHT, GAMEPAD_RIGHT_THUMB_DOWN, GAMEPAD_RIGHT_THUMB_LEFT, GAMEPAD_DPAD_UP, GAMEPAD_DPAD_RIGHT, GAMEPAD_DPAD_DOWN, GAMEPAD_DPAD_LEFT, SHOW_ANDROID_KEYBOARD;
+-    public final XKeycode keycode;
+-
+-    Binding() {
+-        XKeycode keycode;
+-        try {
+-            keycode = XKeycode.valueOf(name());
+-        }
+-        catch (IllegalArgumentException e) {
+-            keycode = XKeycode.KEY_NONE;
+-            String name = name();
+-            if (name.equals("KEY_PG_UP")) {
+-                keycode = XKeycode.KEY_PRIOR;
+-            }
+-            else if (name.equals("KEY_PG_DOWN")) {
+-                keycode = XKeycode.KEY_NEXT;
+-            }
+-        }
+-        this.keycode = keycode;
+-    }
+-
+-    @NonNull
+-    @Override
+-    public String toString() {
++package com.winlator.star.inputcontrols;
++
++import androidx.annotation.NonNull;
++
++import com.winlator.star.xserver.Pointer;
++import com.winlator.star.xserver.XKeycode;
++
++import java.util.ArrayList;
++
++public enum Binding {
++    NONE, MOUSE_LEFT_BUTTON, MOUSE_MIDDLE_BUTTON, MOUSE_RIGHT_BUTTON, MOUSE_MOVE_LEFT, MOUSE_MOVE_RIGHT, MOUSE_MOVE_UP, MOUSE_MOVE_DOWN, MOUSE_SCROLL_UP, MOUSE_SCROLL_DOWN, KEY_UP, KEY_RIGHT, KEY_DOWN, KEY_LEFT, KEY_ENTER, KEY_ESC, KEY_BKSP, KEY_DEL, KEY_TAB, KEY_SPACE, KEY_CTRL_L, KEY_CTRL_R, KEY_INSERT, KEY_SHIFT_L, KEY_SHIFT_R, KEY_ALT_L, KEY_ALT_R, KEY_HOME, KEY_END, KEY_PRTSCN, KEY_PG_UP, KEY_PG_DOWN, KEY_CAPS_LOCK, KEY_NUM_LOCK, KEY_0, KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, KEY_A, KEY_B, KEY_C, KEY_D, KEY_E, KEY_F, KEY_G, KEY_H, KEY_I, KEY_J, KEY_K, KEY_L, KEY_M, KEY_N, KEY_O, KEY_P, KEY_Q, KEY_R, KEY_S, KEY_T, KEY_U, KEY_V, KEY_W, KEY_X, KEY_Y, KEY_Z, KEY_BRACKET_LEFT, KEY_BRACKET_RIGHT, KEY_BACKSLASH, KEY_SLASH, KEY_SEMICOLON, KEY_COMMA, KEY_PERIOD, KEY_APOSTROPHE, KEY_KP_ADD, KEY_MINUS, KEY_GRAVE, KEY_F1, KEY_F2, KEY_F3, KEY_F4, KEY_F5, KEY_F6, KEY_F7, KEY_F8, KEY_F9, KEY_F10, KEY_F11, KEY_F12, KEY_KP_0, KEY_KP_1, KEY_KP_2, KEY_KP_3, KEY_KP_4, KEY_KP_5, KEY_KP_6, KEY_KP_7, KEY_KP_8, KEY_KP_9, GAMEPAD_BUTTON_A, GAMEPAD_BUTTON_B, GAMEPAD_BUTTON_X, GAMEPAD_BUTTON_Y, GAMEPAD_BUTTON_L1, GAMEPAD_BUTTON_R1, GAMEPAD_BUTTON_SELECT, GAMEPAD_BUTTON_START, GAMEPAD_BUTTON_L3, GAMEPAD_BUTTON_R3, GAMEPAD_BUTTON_L2, GAMEPAD_BUTTON_R2, GAMEPAD_LEFT_THUMB_UP, GAMEPAD_LEFT_THUMB_RIGHT, GAMEPAD_LEFT_THUMB_DOWN, GAMEPAD_LEFT_THUMB_LEFT, GAMEPAD_RIGHT_THUMB_UP, GAMEPAD_RIGHT_THUMB_RIGHT, GAMEPAD_RIGHT_THUMB_DOWN, GAMEPAD_RIGHT_THUMB_LEFT, GAMEPAD_DPAD_UP, GAMEPAD_DPAD_RIGHT, GAMEPAD_DPAD_DOWN, GAMEPAD_DPAD_LEFT, SHOW_ANDROID_KEYBOARD, OPEN_GAME_MENU;
++    public final XKeycode keycode;
++
++    Binding() {
++        XKeycode keycode;
++        try {
++            keycode = XKeycode.valueOf(name());
++        }
++        catch (IllegalArgumentException e) {
++            keycode = XKeycode.KEY_NONE;
++            String name = name();
++            if (name.equals("KEY_PG_UP")) {
++                keycode = XKeycode.KEY_PRIOR;
++            }
++            else if (name.equals("KEY_PG_DOWN")) {
++                keycode = XKeycode.KEY_NEXT;
++            }
++        }
++        this.keycode = keycode;
++    }
++
++    @NonNull
++    @Override
++    public String toString() {
+         switch (this) {
+             case SHOW_ANDROID_KEYBOARD:
+                 return "ANDROID KEYBOARD";
+-            case KEY_INSERT:
+-                return "INSERT";
+-            case KEY_SHIFT_L:
+-                return "L SHIFT";
+-            case KEY_SHIFT_R:
+-                return "R SHIFT";
+-            case KEY_CTRL_L:
+-                return "L CTRL";
+-            case KEY_CTRL_R:
+-                return "R CTRL";
+-            case KEY_ALT_L:
+-                return "L ALT";
+-            case KEY_ALT_R:
+-                return "R ALT";
+-            case KEY_BRACKET_LEFT:
+-                return "[";
+-            case KEY_BRACKET_RIGHT:
+-                return "]";
+-            case KEY_BACKSLASH:
+-                return "\\";
+-            case KEY_SLASH:
+-                return "/";
+-            case KEY_SEMICOLON:
+-                return ";";
+-            case KEY_COMMA:
+-                return ",";
+-            case KEY_PERIOD:
+-                return ".";
+-            case KEY_APOSTROPHE:
+-                return "'";
+-            case KEY_MINUS:
+-                return "-";
+-            case KEY_KP_ADD:
+-                return "+";
+-            case KEY_GRAVE:
+-                return "`";
+-            default:
+-                return super.toString().replaceAll("^(MOUSE_)|(KEY_)|(GAMEPAD_)", "").replace("KP_", "NUMPAD_").replace("_", " ");
+-        }
+-    }
+-
++            case OPEN_GAME_MENU:
++                return "GAME MENU";
++            case KEY_INSERT:
++                return "INSERT";
++            case KEY_SHIFT_L:
++                return "L SHIFT";
++            case KEY_SHIFT_R:
++                return "R SHIFT";
++            case KEY_CTRL_L:
++                return "L CTRL";
++            case KEY_CTRL_R:
++                return "R CTRL";
++            case KEY_ALT_L:
++                return "L ALT";
++            case KEY_ALT_R:
++                return "R ALT";
++            case KEY_BRACKET_LEFT:
++                return "[";
++            case KEY_BRACKET_RIGHT:
++                return "]";
++            case KEY_BACKSLASH:
++                return "\\";
++            case KEY_SLASH:
++                return "/";
++            case KEY_SEMICOLON:
++                return ";";
++            case KEY_COMMA:
++                return ",";
++            case KEY_PERIOD:
++                return ".";
++            case KEY_APOSTROPHE:
++                return "'";
++            case KEY_MINUS:
++                return "-";
++            case KEY_KP_ADD:
++                return "+";
++            case KEY_GRAVE:
++                return "`";
++            default:
++                return super.toString().replaceAll("^(MOUSE_)|(KEY_)|(GAMEPAD_)", "").replace("KP_", "NUMPAD_").replace("_", " ");
++        }
++    }
++
+     public static Binding fromString(String name) {
+-        if (name == null) return Binding.NONE;
+-        switch (name) {
+-            case "KEY_INSERT":
+-                return Binding.KEY_INSERT;
+-            case "KEY_CTRL":
+-                return Binding.KEY_CTRL_L;
+-            case "KEY_SHIFT":
+-                return Binding.KEY_SHIFT_L;
+-            case "KEY_ALT":
+-                return Binding.KEY_ALT_L;
+-            default:
+-                // Unknown/renamed binding names (e.g. from a fork's profile) must not
+-                // abort the whole import; fall back to NONE instead of throwing.
+-                try {
+-                    return valueOf(name);
+-                }
+-                catch (IllegalArgumentException e) {
+-                    return Binding.NONE;
+-                }
++        if (name == null) return Binding.NONE;
++        switch (name) {
++            case "KEY_INSERT":
++                return Binding.KEY_INSERT;
++            case "KEY_CTRL":
++                return Binding.KEY_CTRL_L;
++            case "KEY_SHIFT":
++                return Binding.KEY_SHIFT_L;
++            case "KEY_ALT":
++                return Binding.KEY_ALT_L;
++            default:
++                // Unknown/renamed binding names (e.g. from a fork's profile) must not
++                // abort the whole import; fall back to NONE instead of throwing.
++                try {
++                    return valueOf(name);
++                }
++                catch (IllegalArgumentException e) {
++                    return Binding.NONE;
++                }
+         }
+     }
+ 
+@@ -110,77 +112,77 @@ public enum Binding {
+             return false;
+         }
+     }
+-
+-    public Pointer.Button getPointerButton() {
+-        switch (this) {
+-            case MOUSE_LEFT_BUTTON:
+-                return Pointer.Button.BUTTON_LEFT;
+-            case MOUSE_MIDDLE_BUTTON:
+-                return Pointer.Button.BUTTON_MIDDLE;
+-            case MOUSE_RIGHT_BUTTON:
+-                return Pointer.Button.BUTTON_RIGHT;
+-            case MOUSE_SCROLL_UP:
+-                return Pointer.Button.BUTTON_SCROLL_UP;
+-            case MOUSE_SCROLL_DOWN:
+-                return Pointer.Button.BUTTON_SCROLL_DOWN;
+-            default:
+-                return null;
+-        }
+-    }
+-
+-    public boolean isMouse() {
+-        return name().startsWith("MOUSE_");
+-    }
+-
+-    public boolean isKeyboard() {
+-        return name().startsWith("KEY_") || this == NONE;
+-    }
+-
+-    public boolean isGamepad() {
+-        return name().startsWith("GAMEPAD_");
+-    }
+-
+-    public boolean isMouseMove() {
+-        return this == MOUSE_MOVE_UP || this == MOUSE_MOVE_RIGHT || this == MOUSE_MOVE_DOWN || this == MOUSE_MOVE_LEFT;
+-    }
+-
+-    public static String[] mouseBindingLabels() {
+-        ArrayList<String> names = new ArrayList<>();
+-        for (Binding binding : values()) if (binding.isMouse()) names.add(binding.toString());
+-        return names.toArray(new String[0]);
+-    }
+-
+-    public static String[] keyboardBindingLabels() {
+-        ArrayList<String> labels = new ArrayList<>();
++
++    public Pointer.Button getPointerButton() {
++        switch (this) {
++            case MOUSE_LEFT_BUTTON:
++                return Pointer.Button.BUTTON_LEFT;
++            case MOUSE_MIDDLE_BUTTON:
++                return Pointer.Button.BUTTON_MIDDLE;
++            case MOUSE_RIGHT_BUTTON:
++                return Pointer.Button.BUTTON_RIGHT;
++            case MOUSE_SCROLL_UP:
++                return Pointer.Button.BUTTON_SCROLL_UP;
++            case MOUSE_SCROLL_DOWN:
++                return Pointer.Button.BUTTON_SCROLL_DOWN;
++            default:
++                return null;
++        }
++    }
++
++    public boolean isMouse() {
++        return name().startsWith("MOUSE_");
++    }
++
++    public boolean isKeyboard() {
++        return name().startsWith("KEY_") || this == NONE;
++    }
++
++    public boolean isGamepad() {
++        return name().startsWith("GAMEPAD_");
++    }
++
++    public boolean isMouseMove() {
++        return this == MOUSE_MOVE_UP || this == MOUSE_MOVE_RIGHT || this == MOUSE_MOVE_DOWN || this == MOUSE_MOVE_LEFT;
++    }
++
++    public static String[] mouseBindingLabels() {
++        ArrayList<String> names = new ArrayList<>();
++        for (Binding binding : values()) if (binding.isMouse()) names.add(binding.toString());
++        return names.toArray(new String[0]);
++    }
++
++    public static String[] keyboardBindingLabels() {
++        ArrayList<String> labels = new ArrayList<>();
+         for (Binding binding : values()) {
+-            if (binding.isKeyboard() || binding == SHOW_ANDROID_KEYBOARD) labels.add(binding.toString());
++            if (binding.isKeyboard() || binding == SHOW_ANDROID_KEYBOARD || binding == OPEN_GAME_MENU) labels.add(binding.toString());
+         }
+-        return labels.toArray(new String[0]);
+-    }
+-
+-    public static String[] gamepadBindingLabels() {
+-        ArrayList<String> names = new ArrayList<>();
+-        for (Binding binding : values()) if (binding.isGamepad()) names.add(binding.toString());
+-        return names.toArray(new String[0]);
+-    }
+-
+-    public static Binding[] mouseBindingValues() {
+-        ArrayList<Binding> labels = new ArrayList<>();
+-        for (Binding binding : values()) if (binding.isMouse()) labels.add(binding);
+-        return labels.toArray(new Binding[0]);
+-    }
+-
+-    public static Binding[] keyboardBindingValues() {
+-        ArrayList<Binding> values = new ArrayList<>();
++        return labels.toArray(new String[0]);
++    }
++
++    public static String[] gamepadBindingLabels() {
++        ArrayList<String> names = new ArrayList<>();
++        for (Binding binding : values()) if (binding.isGamepad()) names.add(binding.toString());
++        return names.toArray(new String[0]);
++    }
++
++    public static Binding[] mouseBindingValues() {
++        ArrayList<Binding> labels = new ArrayList<>();
++        for (Binding binding : values()) if (binding.isMouse()) labels.add(binding);
++        return labels.toArray(new Binding[0]);
++    }
++
++    public static Binding[] keyboardBindingValues() {
++        ArrayList<Binding> values = new ArrayList<>();
+         for (Binding binding : values()) {
+-            if (binding.isKeyboard() || binding == SHOW_ANDROID_KEYBOARD) values.add(binding);
++            if (binding.isKeyboard() || binding == SHOW_ANDROID_KEYBOARD || binding == OPEN_GAME_MENU) values.add(binding);
+         }
+-        return values.toArray(new Binding[0]);
+-    }
+-
+-    public static Binding[] gamepadBindingValues() {
+-        ArrayList<Binding> labels = new ArrayList<>();
+-        for (Binding binding : values()) if (binding.isGamepad()) labels.add(binding);
+-        return labels.toArray(new Binding[0]);
+-    }
+-}
++        return values.toArray(new Binding[0]);
++    }
++
++    public static Binding[] gamepadBindingValues() {
++        ArrayList<Binding> labels = new ArrayList<>();
++        for (Binding binding : values()) if (binding.isGamepad()) labels.add(binding);
++        return labels.toArray(new Binding[0]);
++    }
++}
 diff --git a/app/src/main/java/com/winlator/star/inputcontrols/ControlElement.java b/app/src/main/java/com/winlator/star/inputcontrols/ControlElement.java
-index 34c9d52..9679794 100644
+index 34c9d52..9e98b40 100644
 --- a/app/src/main/java/com/winlator/star/inputcontrols/ControlElement.java
 +++ b/app/src/main/java/com/winlator/star/inputcontrols/ControlElement.java
 @@ -1,4 +1,4 @@
@@ -2410,7 +3324,7 @@ index 34c9d52..9679794 100644
          return inputControlsView.getAccentColor();
      }
  
-@@ -1380,66 +1386,157 @@ public class ControlElement {
+@@ -1380,66 +1386,139 @@ public class ControlElement {
                  Color.red(color), Color.green(color), Color.blue(color));
      }
  
@@ -2485,88 +3399,70 @@ index 34c9d52..9679794 100644
 +    private android.graphics.RadialGradient noirGradient;
 +    private float noirGradientKey = -1f;
 +
++    /**
++     * "Port" style (profile.noirStyle): the look of official console-to-phone ports — flat translucent
++     * grey discs, a hairline light rim, white glyphs, no text when an icon is set. Pressed = brighter disc.
++     */
 +    private void drawNoirButton(Canvas canvas) {
 +        int snappingSize = inputControlsView.getSnappingSize();
 +        Paint paint = inputControlsView.getPaint();
 +        float opacity = Math.max(0f, Math.min(1f, inputControlsView.getOverlayOpacity()));
 +        if (inputControlsView.isEditMode()) opacity = Math.max(opacity, 0.6f);
 +        boolean pressed = type == Type.EXPANDABLE_BUTTON ? expanded : (states[0] || (toggleSwitch && selected));
-+        int gold = inputControlsView.getAccentColor();
-+        int goldBright = inputControlsView.getAccentBrightColor();
 +        Rect box = getBoundingBox();
 +        float cx = box.exactCenterX(), cy = box.exactCenterY();
-+        float shrink = pressed ? 0.94f : 1f;
-+        float hw = box.width() * 0.5f * shrink, hh = box.height() * 0.5f * shrink;
-+        float stroke = Math.max(2f, snappingSize * 0.16f);
-+        Shape s = shape;
-+        boolean round = s == Shape.CIRCLE;
-+        float corner = s == Shape.ROUND_RECT ? Math.min(hw, hh) * 0.55f : (s == Shape.SQUARE ? Math.min(hw, hh) * 0.28f : snappingSize * 0.35f);
++        float hw = box.width() * 0.5f, hh = box.height() * 0.5f;
++        float r = Math.min(hw, hh);
++        float stroke = Math.max(1.5f, snappingSize * 0.09f);
++        boolean round = shape == Shape.CIRCLE;
++        float corner = shape == Shape.ROUND_RECT ? r * 0.9f : (shape == Shape.SQUARE ? r * 0.25f : snappingSize * 0.3f);
 +
-+        paint.setStrokeJoin(Paint.Join.ROUND);
-+        paint.setStrokeCap(Paint.Cap.ROUND);
 +        paint.setShader(null);
-+
-+        // body
++        paint.setStrokeCap(Paint.Cap.ROUND);
++        // disc
 +        paint.setStyle(Paint.Style.FILL);
-+        if (pressed) {
-+            paint.setColor(colorWithAlpha(gold, 0.88f * opacity));
-+        } else {
-+            float key = hw * 1000f + hh;
-+            if (noirGradient == null || noirGradientKey != key) {
-+                noirGradient = new android.graphics.RadialGradient(0, -hh * 0.35f, Math.max(hw, hh) * 1.35f,
-+                        new int[]{0xFF3A2E24, 0xFF14100D}, null, android.graphics.Shader.TileMode.CLAMP);
-+                noirGradientKey = key;
-+            }
-+            canvas.save();
-+            canvas.translate(cx, cy);
-+            paint.setShader(noirGradient);
-+            paint.setAlpha(Math.round(175 * opacity));
-+            if (round) canvas.drawCircle(0, 0, Math.min(hw, hh), paint);
-+            else canvas.drawRoundRect(-hw, -hh, hw, hh, corner, corner, paint);
-+            paint.setShader(null);
-+            canvas.restore();
-+        }
-+
-+        // outer ring
++        paint.setColor(pressed ? colorWithAlpha(0xFFE8E8E8, 0.55f * opacity) : colorWithAlpha(0xFF262626, 0.55f * opacity));
++        if (round) canvas.drawCircle(cx, cy, r, paint);
++        else canvas.drawRoundRect(cx - hw, cy - hh, cx + hw, cy + hh, corner, corner, paint);
++        // hairline rim
 +        paint.setStyle(Paint.Style.STROKE);
 +        paint.setStrokeWidth(stroke);
-+        paint.setColor(colorWithAlpha(pressed ? goldBright : gold, (pressed ? 1f : 0.85f) * opacity));
-+        if (round) canvas.drawCircle(cx, cy, Math.min(hw, hh) - stroke * 0.5f, paint);
++        paint.setColor(colorWithAlpha(0xFFFFFFFF, (pressed ? 0.85f : 0.45f) * opacity));
++        if (round) canvas.drawCircle(cx, cy, r - stroke * 0.5f, paint);
 +        else canvas.drawRoundRect(cx - hw + stroke * 0.5f, cy - hh + stroke * 0.5f, cx + hw - stroke * 0.5f, cy + hh - stroke * 0.5f, corner, corner, paint);
 +
-+        // inner Art Deco ring
-+        float inset = stroke * 2.6f;
-+        paint.setStrokeWidth(Math.max(1f, stroke * 0.4f));
-+        paint.setColor(colorWithAlpha(pressed ? 0xFF1A140F : gold, 0.45f * opacity));
-+        if (round) canvas.drawCircle(cx, cy, Math.min(hw, hh) - inset, paint);
-+        else canvas.drawRoundRect(cx - hw + inset, cy - hh + inset, cx + hw - inset, cy + hh - inset,
-+                Math.max(0f, corner - inset * 0.6f), Math.max(0f, corner - inset * 0.6f), paint);
-+
-+        // label / icon
-+        if (iconId > 0) {
-+            drawIcon(canvas, cx, cy, box.width(), box.height(), iconId, false);
++        int ink = colorWithAlpha(pressed ? 0xFF1E1E1E : 0xFFF2F2F2, (pressed ? 0.95f : 0.9f) * opacity);
++        android.graphics.Bitmap glyph = iconId > 0 ? inputControlsView.getIcon(iconId) : null;
++        if (glyph != null) {
++            float half = r * 0.52f;
++            paint.setStyle(Paint.Style.FILL);
++            paint.setColorFilter(new PorterDuffColorFilter(ink, PorterDuff.Mode.SRC_IN));
++            paint.setAlpha(Color.alpha(ink));
++            iconSourceRect.set(0, 0, glyph.getWidth(), glyph.getHeight());
++            iconAspectFitDestinationRect.set(cx - half, cy - half, cx + half, cy + half);
++            canvas.drawBitmap(glyph, iconSourceRect, iconAspectFitDestinationRect, paint);
++            paint.setColorFilter(null);
++            paint.setAlpha(255);
 +        } else {
 +            String label = getDisplayText();
 +            paint.setStyle(Paint.Style.FILL);
-+            paint.setColor(colorWithAlpha(pressed ? 0xFF1A140F : goldBright, opacity));
++            paint.setColor(ink);
 +            paint.setTextAlign(Paint.Align.CENTER);
 +            paint.setFakeBoldText(true);
-+            paint.setLetterSpacing(0.06f);
-+            float avail = (round ? Math.min(hw, hh) * 1.55f : hw * 2f - inset * 2f);
-+            paint.setTextSize(Math.min(getTextSizeForWidth(paint, label, avail), snappingSize * 1.9f * scale));
++            float avail = round ? r * 1.4f : hw * 2f - stroke * 6f;
++            paint.setTextSize(Math.min(getTextSizeForWidth(paint, label, avail), r * 0.62f));
 +            canvas.drawText(label, cx, cy - ((paint.descent() + paint.ascent()) * 0.5f), paint);
-+            paint.setLetterSpacing(0f);
 +            paint.setFakeBoldText(false);
 +        }
-+        if (type == Type.EXPANDABLE_BUTTON) {
-+            // small chevron under the label: "there is more here"
++        if (type == Type.EXPANDABLE_BUTTON && glyph == null) {
 +            paint.setStyle(Paint.Style.STROKE);
-+            paint.setStrokeWidth(Math.max(1.5f, stroke * 0.6f));
-+            paint.setColor(colorWithAlpha(pressed ? 0xFF1A140F : gold, 0.8f * opacity));
-+            float w = Math.min(hw, hh) * 0.22f, y0 = cy + hh * 0.52f;
-+            canvas.drawLine(cx - w, y0 - w * 0.4f, cx, y0 + w * 0.4f, paint);
-+            canvas.drawLine(cx, y0 + w * 0.4f, cx + w, y0 - w * 0.4f, paint);
++            paint.setStrokeWidth(stroke);
++            paint.setColor(ink);
++            float w = r * 0.16f, y = cy + r * 0.62f;
++            canvas.drawLine(cx - w, y - w * 0.5f, cx, y + w * 0.5f, paint);
++            canvas.drawLine(cx, y + w * 0.5f, cx + w, y - w * 0.5f, paint);
 +        }
++        paint.setStyle(Paint.Style.FILL);
 +    }
 +
 +    private void drawGameHub(Canvas canvas) {
@@ -2628,7 +3524,7 @@ index 34c9d52..9679794 100644
              case BUTTON:
              case EXPANDABLE_BUTTON: {
                  float cx = boundingBox.centerX();
-@@ -1455,52 +1552,52 @@ public class ControlElement {
+@@ -1455,52 +1534,52 @@ public class ControlElement {
                  }
  
                  if (isTrigger) {
@@ -2723,7 +3619,7 @@ index 34c9d52..9679794 100644
              case STICK: {
                  int cx = boundingBox.centerX();
                  int cy = boundingBox.centerY();
-@@ -1520,78 +1617,78 @@ public class ControlElement {
+@@ -1520,78 +1599,78 @@ public class ControlElement {
                  canvas.drawCircle(cx, cy, ringRadius, paint);
  
  
@@ -2874,7 +3770,7 @@ index 34c9d52..9679794 100644
              case RANGE_BUTTON: {
                  Range range = getRange();
                  float radius = snappingSize * 0.75f * scale;
-@@ -1804,14 +1901,14 @@ public class ControlElement {
+@@ -1804,14 +1883,14 @@ public class ControlElement {
              }
  
              default:
@@ -2896,7 +3792,7 @@ index 34c9d52..9679794 100644
  
      private void drawGameHubShape(Canvas canvas, Paint paint, Rect bb, int color, boolean fill, Shape overrideShape) {
          if (fill) {
-@@ -1944,60 +2041,60 @@ public class ControlElement {
+@@ -1944,60 +2023,60 @@ public class ControlElement {
          );
      }
  
@@ -3011,7 +3907,7 @@ index 34c9d52..9679794 100644
  
      private boolean shouldDrawCustomIconAsButton() {
          return customIconAsButton
-@@ -2016,7 +2113,7 @@ public class ControlElement {
+@@ -2016,7 +2095,7 @@ public class ControlElement {
      }
  
      static int calculateCustomIconAlpha(VisualStyle visualStyle, float overlayOpacity, int primaryColorAlpha) {
@@ -3020,7 +3916,7 @@ index 34c9d52..9679794 100644
              return Math.round(Math.max(0f, Math.min(1f, overlayOpacity)) * 255);
          }
          return Math.max(0, Math.min(255, primaryColorAlpha));
-@@ -2091,7 +2188,7 @@ public class ControlElement {
+@@ -2091,7 +2170,7 @@ public class ControlElement {
          Paint paint = inputControlsView.getPaint();
          int snappingSize = inputControlsView.getSnappingSize();
          int primaryColor = inputControlsView.getPrimaryColor();
@@ -3029,7 +3925,7 @@ index 34c9d52..9679794 100644
          int contentAlpha = gameHubStyle
                  ? Math.round(255 * inputControlsView.getOverlayOpacity())
                  : 255;
-@@ -2778,34 +2875,34 @@ public class ControlElement {
+@@ -2778,34 +2857,34 @@ public class ControlElement {
              return true;
          }
          if (pointerId == currentPointerId && (type == Type.D_PAD || type == Type.STICK || type == Type.TRACKPAD || type == Type.DYNAMIC_STICK || type == Type.MOUSE_AREA || type == Type.BUTTON_GRID)) {
@@ -3092,7 +3988,7 @@ index 34c9d52..9679794 100644
  
              if (type == Type.DYNAMIC_STICK) {
                  // Store finger position for thumb animation
-@@ -2939,41 +3036,41 @@ public class ControlElement {
+@@ -2939,41 +3018,41 @@ public class ControlElement {
                      }
                  }
  
@@ -3161,7 +4057,7 @@ index 34c9d52..9679794 100644
                          float value = scaleTrackpadDelta(i == 1 || i == 3 ? deltaX : deltaY, mouseSensitivity);
                          Binding binding = getBindingAt(i);
                          if (Math.abs(value) > TouchpadView.CURSOR_ACCELERATION_THRESHOLD) value *= TouchpadView.CURSOR_ACCELERATION;
-@@ -2991,18 +3088,18 @@ public class ControlElement {
+@@ -2991,18 +3070,18 @@ public class ControlElement {
                              handleBindingSlot(i, states[i], value);
                              this.states[i] = states[i];
                          }
@@ -3192,7 +4088,7 @@ index 34c9d52..9679794 100644
                  final boolean[] states = {deltaY < -directionDeadZone(0), deltaX > directionDeadZone(1),
                          deltaY > directionDeadZone(2), deltaX < -directionDeadZone(3)};
  
-@@ -3016,24 +3113,24 @@ public class ControlElement {
+@@ -3016,24 +3095,24 @@ public class ControlElement {
                  inputControlsView.invalidate();
              }
  
@@ -3229,7 +4125,7 @@ index 34c9d52..9679794 100644
                      selected = (System.currentTimeMillis() - (long)touchTime) > BUTTON_MIN_TIME_TO_KEEP_PRESSED;
                      if (!selected) {
                          releaseBindingSlot(0);
-@@ -3047,8 +3144,8 @@ public class ControlElement {
+@@ -3047,8 +3126,8 @@ public class ControlElement {
                  }
  
                  if (toggleSwitch && !isAndroidKeyboardButton()) {
@@ -3240,7 +4136,7 @@ index 34c9d52..9679794 100644
              }
              else if (type == Type.RANGE_BUTTON || type == Type.D_PAD || type == Type.STICK || type == Type.TRACKPAD || type == Type.DYNAMIC_STICK || type == Type.MOUSE_AREA || type == Type.BUTTON_GRID) {
                  for (int i = 0; i < states.length; i++) {
-@@ -3084,17 +3181,17 @@ public class ControlElement {
+@@ -3084,17 +3163,17 @@ public class ControlElement {
  
                  if (currentPosition != null) currentPosition = null;
              }
@@ -3267,7 +4163,7 @@ index 34c9d52..9679794 100644
      }
  
      static boolean usesMouseSensitivity(Type type) {
-@@ -3105,13 +3202,13 @@ public class ControlElement {
+@@ -3105,13 +3184,13 @@ public class ControlElement {
          return delta * sensitivity;
      }
  
@@ -4030,7 +4926,7 @@ index 1472199..e8f67d2 100644
              if (show("DX ver", false)) add(Triple("DX ver", showDxVer) { showDxVer = !showDxVer; apply() })
              if (show("Session", false)) add(Triple("Session", showSession) { showSession = !showSession; apply() })
 diff --git a/app/src/main/java/com/winlator/star/widget/InputControlsView.java b/app/src/main/java/com/winlator/star/widget/InputControlsView.java
-index 4dcd771..e40891d 100644
+index 4dcd771..4d59c33 100644
 --- a/app/src/main/java/com/winlator/star/widget/InputControlsView.java
 +++ b/app/src/main/java/com/winlator/star/widget/InputControlsView.java
 @@ -1,26 +1,26 @@
@@ -4594,6 +5490,15 @@ index 4dcd771..e40891d 100644
  
          Map<Binding, Float> mappedAxes = new HashMap<>();
          ControllerPulseState pulseState = controllerPulseStates.get(controller);
+@@ -1043,7 +1044,7 @@ public class InputControlsView extends View {
+     }
+ 
+     public static boolean isPulseBinding(Binding binding) {
+-        return binding == Binding.SHOW_ANDROID_KEYBOARD || isWheelPulseBinding(binding);
++        return binding == Binding.SHOW_ANDROID_KEYBOARD || binding == Binding.OPEN_GAME_MENU || isWheelPulseBinding(binding);
+     }
+ 
+     public static boolean isMomentaryBinding(Binding binding) {
 @@ -1081,27 +1082,27 @@ public class InputControlsView extends View {
          if (!mappedAxes.containsKey(binding) || (active && Math.abs(value) > Math.abs(current))) {
              mappedAxes.put(binding, active ? value : 0f);
@@ -4724,7 +5629,7 @@ index 4dcd771..e40891d 100644
  
      public void handleStickInput(ControlElement owner, Binding firstBinding, float deltaX, float deltaY) {
          if (!isThumbBinding(firstBinding)) return;
-@@ -1830,66 +1831,66 @@ public class InputControlsView extends View {
+@@ -1830,66 +1831,71 @@ public class InputControlsView extends View {
          }
      }
  
@@ -4799,6 +5704,11 @@ index 4dcd771..e40891d 100644
 -            }
 -        }
 -        else {
++        if (binding == Binding.OPEN_GAME_MENU) {
++            Runnable r = com.rommy.remaf.RemafInGame.getOnRequestMenu();
++            if (isActionDown && r != null) post(r);
++            return;
++        }
 +        WinHandler winHandler = xServer != null ? xServer.getWinHandler() : null;
 +        if (binding.isGamepad()) {
 +            GamepadState state = (controller != null) ? controller.remappedState : profile.getGamepadState();
@@ -4843,7 +5753,7 @@ index 4dcd771..e40891d 100644
              if (binding == Binding.MOUSE_MOVE_LEFT || binding == Binding.MOUSE_MOVE_RIGHT) {
                  virtualMouseMoveX = isActionDown ? (offset != 0 ? offset : (binding == Binding.MOUSE_MOVE_LEFT ? -1 : 1)) : 0;
                  updateMouseMoveTimer();
-@@ -1916,21 +1917,21 @@ public class InputControlsView extends View {
+@@ -1916,21 +1922,21 @@ public class InputControlsView extends View {
                              winHandler.mouseEvent(MouseEventFlags.getFlagFor(pointerButton, true), 0, 0, 0);
                          } else {
                              xServer.injectPointerButtonPress(pointerButton);
@@ -4880,7 +5790,7 @@ index 4dcd771..e40891d 100644
          }
      }
  
-@@ -1990,23 +1991,23 @@ public class InputControlsView extends View {
+@@ -1990,23 +1996,23 @@ public class InputControlsView extends View {
  
      public Bitmap getIcon(int id) {
          int index = id;
@@ -15586,10 +16496,10 @@ index 897a2ee..a2322bc 100644
      <string name="lab_fb3f3906">No containers found.</string>
 diff --git a/app/src/test/java/com/rommy/remaf/RemafScreenshotTest.kt b/app/src/test/java/com/rommy/remaf/RemafScreenshotTest.kt
 new file mode 100644
-index 0000000..8409136
+index 0000000..d06b1a4
 --- /dev/null
 +++ b/app/src/test/java/com/rommy/remaf/RemafScreenshotTest.kt
-@@ -0,0 +1,86 @@
+@@ -0,0 +1,118 @@
 +package com.rommy.remaf
 +
 +import android.app.Application
@@ -15604,7 +16514,9 @@ index 0000000..8409136
 +import org.robolectric.Shadows
 +import org.robolectric.annotation.Config
 +import org.robolectric.annotation.GraphicsMode
++import androidx.activity.compose.setContent
 +import java.io.File
++import androidx.activity.compose.setContent
 +import java.io.FileOutputStream
 +
 +@RunWith(RobolectricTestRunner::class)
@@ -15613,10 +16525,14 @@ index 0000000..8409136
 +@Config(sdk = [34], application = Application::class, qualifiers = "w891dp-h411dp-land-xxhdpi")
 +class RemafScreenshotTest {
 +
-+    private fun shot(name: String, prep: (RemafActivity) -> Unit = {}) {
-+        val c = Robolectric.buildActivity(RemafActivity::class.java).setup()
-+        val a = c.get()
-+        prep(a)
++    private fun shot(name: String, page: String? = null, compose: (@androidx.compose.runtime.Composable () -> Unit)? = null) {
++        val a: android.app.Activity = if (compose != null) {
++            Robolectric.buildActivity(androidx.activity.ComponentActivity::class.java).setup().get().also { it.setContent { compose() } }
++        } else {
++            val i = android.content.Intent(org.robolectric.RuntimeEnvironment.getApplication(), RemafActivity::class.java)
++            if (page != null) i.putExtra("remaf_page", page)
++            Robolectric.buildActivity(RemafActivity::class.java, i).setup().get()
++        }
 +        Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(800))
 +        val v = a.window.decorView
 +        val bmp = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888)
@@ -15626,6 +16542,32 @@ index 0000000..8409136
 +    }
 +
 +    @Test fun launcherHome() = shot("home")
++
++    private fun page(name: String, p: Page) = shot(name, p.name)
++    @Test fun launcherGraphics() = page("page-graphics", Page.GRAPHICS)
++    @Test fun launcherControls() = page("page-controls", Page.CONTROLS)
++
++    @Test fun pauseMenu() {
++        val host = object : RemafInGame.Host {
++            override fun resumeGame() {}
++            override fun currentLayout() = 1
++            override fun selectLayout(id: Int) {}
++            override fun editLayout() {}
++            override fun controlsVisible() = true
++            override fun setControlsVisible(visible: Boolean) {}
++            override fun opacity() = 0.7f
++            override fun setOpacity(value: Float) {}
++            override fun keyboard() {}
++            override fun exitGame() {}
++        }
++        shot("pause", compose = { androidx.compose.material3.MaterialTheme { PauseMenu(host) } })
++    }
++
++    @Test fun loading() {
++        com.winlator.star.core.PreloaderState.show("Mafia II", null, null)
++        com.winlator.star.core.PreloaderState.step(2, "x")
++        shot("loading", compose = { androidx.compose.material3.MaterialTheme { RemafLoading() } })
++    }
 +
 +    @Test fun presetsResolve() {
 +        val ctx = org.robolectric.RuntimeEnvironment.getApplication()
