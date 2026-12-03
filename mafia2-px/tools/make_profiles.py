@@ -1,7 +1,7 @@
 # Generates the bundled Mafia II control layouts (controls-1..3.icp) into <out dir>.
 import json, sys, os
 out = sys.argv[1]
-GOLD = 0xFFD6AC5C - (1 << 32)
+GOLD = 0xFFE4E4E4 - (1 << 32)   # accent: neutral light grey (port look)
 
 def el(type_, x, y, bindings, text="", shape="CIRCLE", scale=1.0, toggle=False, **extra):
     b = list(bindings) + ["NONE"] * (4 - len(bindings)) if type_ != "EXPANDABLE_BUTTON" else list(bindings)
@@ -24,39 +24,49 @@ look = el("MOUSE_AREA", 0.70, 0.50, ["NONE"], "", "RECT", 1.0, areaWidthRatio=0.
 move = el("DYNAMIC_STICK", 0.21, 0.62, ["KEY_W", "KEY_D", "KEY_S", "KEY_A"], "", "CIRCLE", 1.0,
           areaWidthRatio=0.42, areaHeightRatio=0.72, stickRadiusRatio=0.12, deadZone=0.18,
           customAreaAppearanceEnabled=True, customAreaColor=GOLD, customAreaOpacity=0.0)
+# icon ids: see make_control_icons.py
+FIRE, AIM, JUMP, COVER, RELOAD, HAND, SPRINT, MELEE, WNEXT, WPREV, MAP, PAUSE, MORE = range(40, 53)
+GAS, BRAKE, HANDBRAKE, HORN, LIGHTS, EXITCAR, LEFT, RIGHT, KEYBOARD, ENTER, LIMITER, EYE, CROUCH, ESC = range(53, 67)
+
+def ib(x, y, key, icon, caption="", scale=1.0, toggle=False, swipe=False, shape="CIRCLE"):
+    d = btn(x, y, key, caption, scale, shape, toggle, swipe)
+    d["iconId"] = icon
+    return d
+
 top = [
-    btn(0.045, 0.085, "KEY_ESC", "МЕНЮ", 0.8, "ROUND_RECT"),
-    btn(0.135, 0.085, "KEY_TAB", "КАРТА", 0.8, "ROUND_RECT"),
-    btn(0.225, 0.085, "KEY_ENTER", "ENTER", 0.8, "ROUND_RECT"),
-    btn(0.60, 0.085, "MOUSE_SCROLL_DOWN", "◀ ОРУЖ", 0.8, "ROUND_RECT"),
-    btn(0.70, 0.085, "MOUSE_SCROLL_UP", "ОРУЖ ▶", 0.8, "ROUND_RECT"),
-    el("EXPANDABLE_BUTTON", 0.955, 0.10,
-       ["KEY_M", "KEY_H", "KEY_L", "KEY_CTRL_L", "KEY_ALT_L", "KEY_C", "KEY_X", "KEY_1", "KEY_2", "KEY_3"],
-       "ЕЩЁ", "CIRCLE", 0.8, expandableChildCount=10, expandableLayout="LIST", expandableDirection="DOWN"),
+    ib(0.040, 0.095, "OPEN_GAME_MENU", PAUSE, "", 0.72),
+    ib(0.110, 0.095, "KEY_ESC", ESC, "", 0.72),
+    ib(0.180, 0.095, "KEY_TAB", MAP, "", 0.72),
+    ib(0.250, 0.095, "KEY_ENTER", ENTER, "", 0.72),
+    ib(0.445, 0.095, "MOUSE_SCROLL_DOWN", WPREV, "", 0.72),
+    ib(0.555, 0.095, "MOUSE_SCROLL_UP", WNEXT, "", 0.72),
+    dict(el("EXPANDABLE_BUTTON", 0.960, 0.095,
+       ["KEY_F", "KEY_M", "KEY_H", "KEY_L", "KEY_C", "KEY_X", "KEY_CTRL_L", "KEY_ALT_L", "KEY_1", "KEY_2", "KEY_3"],
+       "", "CIRCLE", 0.72, expandableChildCount=11, expandableLayout="LIST", expandableDirection="DOWN"), iconId=MORE),
 ]
 
 foot = [look, move] + top + [
-    btn(0.885, 0.74, "MOUSE_LEFT_BUTTON", "ОГОНЬ", 1.35),
-    btn(0.755, 0.84, "MOUSE_RIGHT_BUTTON", "ЦЕЛЬ", 1.05),
-    btn(0.955, 0.50, "KEY_SPACE", "ПРЫЖ", 0.95),
-    btn(0.845, 0.50, "KEY_E", "E", 0.95),
-    btn(0.735, 0.62, "KEY_R", "R", 0.85),
-    btn(0.955, 0.29, "KEY_Q", "Q", 0.85),
-    btn(0.845, 0.29, "KEY_F", "F", 0.85),
-    btn(0.06, 0.40, "KEY_SHIFT_L", "БЕГ", 0.9, toggle=True),
+    ib(0.880, 0.725, "MOUSE_LEFT_BUTTON", FIRE, "ОГОНЬ", 1.55),
+    ib(0.760, 0.860, "MOUSE_RIGHT_BUTTON", AIM, "ПРИЦЕЛ", 1.10),
+    ib(0.752, 0.650, "KEY_R", RELOAD, "", 0.88),
+    ib(0.805, 0.455, "KEY_Q", COVER, "УКРЫТИЕ", 1.00),
+    ib(0.935, 0.425, "KEY_SPACE", JUMP, "ПРЫЖОК", 1.00),
+    ib(0.660, 0.500, "KEY_E", HAND, "ДЕЙСТВИЕ", 1.05),
+    ib(0.060, 0.400, "KEY_SHIFT_L", SPRINT, "БЕГ", 0.92, toggle=True),
 ]
 
 car = [look,
-    btn(0.075, 0.70, "KEY_A", "◀", 1.35, swipe=True),
-    btn(0.215, 0.70, "KEY_D", "▶", 1.35, swipe=True),
+    ib(0.080, 0.715, "KEY_A", LEFT, "", 1.45, swipe=True),
+    ib(0.225, 0.715, "KEY_D", RIGHT, "", 1.45, swipe=True),
 ] + top + [
-    btn(0.90, 0.72, "KEY_W", "ГАЗ", 1.4),
-    btn(0.77, 0.80, "KEY_S", "ТОРМ.", 1.15),
-    btn(0.955, 0.47, "KEY_SPACE", "РУЧН", 1.05),
-    btn(0.835, 0.47, "KEY_E", "E", 0.9),
-    btn(0.145, 0.42, "KEY_SHIFT_L", "SHIFT", 0.85),
-    btn(0.955, 0.27, "KEY_H", "H", 0.8),
-    btn(0.835, 0.27, "MOUSE_LEFT_BUTTON", "ОГОНЬ", 0.8),
+    ib(0.900, 0.700, "KEY_W", GAS, "ГАЗ", 1.55),
+    ib(0.760, 0.820, "KEY_S", BRAKE, "ТОРМОЗ", 1.20),
+    ib(0.790, 0.520, "KEY_SPACE", HANDBRAKE, "РУЧНИК", 1.00),
+    ib(0.935, 0.400, "KEY_E", EXITCAR, "ВЫЙТИ", 0.95),
+    ib(0.060, 0.390, "KEY_H", HORN, "", 0.82),
+    ib(0.150, 0.390, "KEY_L", LIGHTS, "", 0.82),
+    ib(0.240, 0.390, "KEY_SHIFT_L", LIMITER, "", 0.82, toggle=True),
+    ib(0.640, 0.850, "MOUSE_LEFT_BUTTON", FIRE, "", 0.85),
 ]
 
 pad = [
@@ -73,6 +83,7 @@ pad = [
     btn(0.16, 0.25, "GAMEPAD_BUTTON_L1", "LB", 0.85, "ROUND_RECT"),
     btn(0.94, 0.25, "GAMEPAD_BUTTON_R2", "RT", 0.9, "ROUND_RECT"),
     btn(0.84, 0.25, "GAMEPAD_BUTTON_R1", "RB", 0.85, "ROUND_RECT"),
+    ib(0.33, 0.095, "OPEN_GAME_MENU", PAUSE, "", 0.72),
     btn(0.43, 0.085, "GAMEPAD_BUTTON_SELECT", "BACK", 0.75, "ROUND_RECT"),
     btn(0.57, 0.085, "GAMEPAD_BUTTON_START", "START", 0.75, "ROUND_RECT"),
     btn(0.48, 0.90, "GAMEPAD_BUTTON_L3", "L3", 0.75),

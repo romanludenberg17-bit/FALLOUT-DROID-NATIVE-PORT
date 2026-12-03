@@ -8,7 +8,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 WORK="${WORK:-$HERE/work}"
 BASE_REPO=https://github.com/The412Banner/Bannerlator.git
 BASE_COMMIT=8b118469563c46304eb23f6015e311d906aa3604
-VERSION=1.0.0
+VERSION=1.1.0
 SDK="${ANDROID_HOME:-/opt/android-sdk}"
 NDK_BIN="${NDK_BIN:-$(ls -d "$SDK"/ndk/*/toolchains/llvm/prebuilt/linux-x86_64/bin | tail -1)}"
 BT="$(ls -d "$SDK"/build-tools/* | tail -1)"
@@ -26,6 +26,7 @@ xargs -a "$HERE/trim.list" rm -f
 rm -f app/src/main/assets/imagefs.tar.zst
 python3 "$HERE/tools/make_icon.py" app/src/main/res
 python3 "$HERE/tools/make_profiles.py" app/src/main/assets/inputcontrols/profiles
+python3 "$HERE/tools/make_control_icons.py" app/src/main/assets/inputcontrols/icons
 
 # JNI input writer (Rust)
 if [ ! -f app/src/main/jniLibs/arm64-v8a/libbannerin.so ]; then
