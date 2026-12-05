@@ -119,14 +119,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .bar .new { position: absolute; top: calc(var(--u)*2.6); right: calc(var(--u)*-1.6); width: calc(var(--u)*1.3);
   height: calc(var(--u)*1.3); border-radius: 50%; background: var(--accent); }
 
-/* ---------- cheats ---------- */
-.cheats { display: grid; grid-template-columns: repeat(2, 1fr); gap: calc(var(--u)*.8) calc(var(--u)*3);
-  margin: calc(var(--u)*2) 0; max-height: calc(var(--u)*52); overflow-y: auto; }
-.cheat { display: flex; justify-content: space-between; align-items: baseline; gap: calc(var(--u)*2);
-  padding: calc(var(--u)*1) 0; border-bottom: 1px solid var(--line); font-size: calc(var(--u)*2.6); color: var(--dim); }
-.cheat b { font-family: "Oswald"; font-weight: 600; letter-spacing: .06em; color: var(--accent); font-size: calc(var(--u)*3); white-space: nowrap; }
-.sheet .hint { color: var(--mute); font-size: calc(var(--u)*2.3); line-height: 1.4; }
-
 /* ---------- what's new ---------- */
 .sheet { position: fixed; inset: 0; z-index: 10; background: rgba(0,0,0,.6); display: none; align-items: center; justify-content: center; }
 .sheet.open { display: flex; }
@@ -155,6 +147,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   <div class="chips">
     <div class="chip" id="devChip"><span class="dot" id="heat"></span><span id="devTxt">Устройство</span></div>
     <div class="chip"><b id="fpsTxt">60 FPS</b></div>
+    <button class="chip" id="potatoBtn"><span id="potatoTxt">Картошка: авто</span></button>
+    <button class="chip" id="langBtn"><b id="langTxt">RU</b></button>
     <button class="chip icon" id="tg" aria-label="Telegram">
       <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.3 18.7 19.4c-.2 1-.9 1.3-1.7.8l-4.8-3.6-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.9 8.9-8c.4-.3-.1-.5-.6-.2L6.5 13.1 1.8 11.6c-1-.3-1-1 .2-1.5L20.5 3c.9-.3 1.6.2 1.4 1.3z"/></svg>
     </button>
@@ -189,38 +183,26 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   <button data-a="mp">Мультиплеер</button>
   <button data-a="settings">Настройки</button>
   <button data-a="files">Файлы игры</button>
-  <button id="cheatBtn">Читы</button>
   <button id="newBtn">Что нового<span class="new" id="newDot"></span></button>
   <span class="sp"></span>
   <span class="verbox"><span class="ver" id="ver">4NMP</span><span class="legal">Фанатский проект · нужна своя копия GTA IV</span></span>
 </div>
 
-<div class="sheet" id="cheatSheet">
-  <div class="box">
-    <h3>Читы</h3>
-    <p class="hint">В игре нажмите кнопку «ЧИТЫ» слева: чит наберётся на телефоне Нико сам. Или наберите номер вручную. Телефон появляется после миссии «It's Your Call»; игра запоминает читы в статистике.</p>
-    <div class="cheats" id="cheatList"></div>
-    <div class="row"><button class="btn2 acc" id="cheatOk">Закрыть</button></div>
+<div class="sheet" id="langSheet">
+  <div class="box" style="text-align:center">
+    <h3>Language · Язык</h3>
+    <p class="hint" style="margin:calc(var(--u)*1.6) 0 calc(var(--u)*2.6)">Choose the launcher language. You can change it later (top right).<br>Выберите язык лаунчера. Его можно сменить позже (справа вверху).</p>
+    <div class="row" style="justify-content:center">
+      <button class="btn2 acc" data-lang="en">English</button>
+      <button class="btn2 acc" data-lang="ru">Русский</button>
+    </div>
   </div>
 </div>
 
 <div class="sheet" id="sheet">
   <div class="box">
     <h3 id="newTitle">Что нового</h3>
-    <ul>
-      <li><b>Helio G99 / G100</b>: облегчённый профиль для 30–40 FPS, режимы меню подстраиваются под слабую графику.</li>
-      <li><b>Mali</b>: «Нативный» рендер по умолчанию, исправлены тени и физика.</li>
-      <li><b>Helio G99 / G100: максимум FPS</b> — без теней солнца и отражений воды, простые текстуры, короткая дальность (меньше деревьев и мелочи), мало машин и людей.</li>
-      <li><b>Кнопка взаимодействия</b> всегда на экране пешком: лестницы, двери, машины.</li>
-      <li><b>Mali</b>: физика как на Adreno (лаунчер больше не отключает защиту нулевой страницы), реже отражения воды на G99.</li>
-      <li><b>Читы в игре</b>: кнопка «ЧИТЫ» слева на экране игры — выберите чит, он наберётся на телефоне сам.</li>
-      <li><b>Драйвер Turnip из коробки</b>: Настройки → Драйвер Vulkan → DD-Turnip-Emu. Кэш шейдеров — меньше фризов со второго запуска.</li>
-      <li><b>Счётчик времени в игре</b> на главном экране.</li>
-      <li><b>Новое главное меню</b>: продолжение с последнего сохранения и выбор режима графики.</li>
-      <li><b>Режимы «Качество / Баланс / Скорость»</b>: 30 или 60 FPS и разрешение рендера.</li>
-      <li><b>Меньше нагрев</b>: лимит 60 FPS, защита от перегрева и пропуск лишней работы рендера.</li>
-      <li><b>Кооп по Wi‑Fi и VPN</b>: вкладка «Мультиплеер» — хост, подключение по IP, друзья.</li>
-    </ul>
+    <ul id="newList"></ul>
     <div class="row">
       <button class="btn2" data-a="telegram">Канал в Telegram</button>
       <button class="btn2 acc" id="sheetOk">Понятно</button>
@@ -230,6 +212,31 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 <script>
 "use strict";
+// ---------------------------------------------------------------- i18n
+var LANG = (function () {
+  try { var v = localStorage.getItem("nmp_lang"); if (v) return v; } catch (e) {}
+  return /^ru/i.test(navigator.language || "") ? "ru" : "en";
+})();
+var EN = {
+  "Устройство": "Device", "Продолжить историю": "Continue the story", "Либерти-Сити": "Liberty City",
+  "Последнее сохранение появится здесь": "Your latest save will appear here", "Время в игре": "Time played",
+  "ИГРАТЬ": "PLAY", "Режим графики": "Graphics mode", "Применяется при запуске": "Applied on launch",
+  "Качество": "Quality", "Баланс": "Balance", "Скорость": "Speed", "СОВЕТ": "TIP", "Играть": "Play",
+  "Мультиплеер": "Multiplayer", "Настройки": "Settings", "Файлы игры": "Game files",   "Что нового": "What's new", "Фанатский проект · нужна своя копия GTA IV": "Fan project · your own copy of GTA IV required",
+"Канал в Telegram": "Telegram channel", "GTA IV · Android · кооп": "GTA IV · Android · co-op", "Понятно": "Got it", "Начать историю": "Start the story",
+};
+function T(s) { return LANG === "en" && EN[s] ? EN[s] : s; }
+function L(ru, en) { return LANG === "en" ? en : ru; }
+function translateDom(root) {
+  if (LANG !== "en") return;
+  var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n, list = [];
+  while ((n = w.nextNode())) list.push(n);
+  list.forEach(function (t) {
+    var k = t.nodeValue.trim();
+    if (k && EN[k]) t.nodeValue = t.nodeValue.replace(k, EN[k]);
+  });
+}
+
 var $ = function (id) { return document.getElementById(id); };
 var BUILD = "1.3.4";
 function go(action, q) { location.href = "nmp://home/" + action + (q ? "?" + q : ""); }
@@ -245,6 +252,16 @@ setInterval(function () {
 }, 14000);
 
 // tips
+var TIPS_EN = [
+  "Hold the door button next to a car to throw the driver out.",
+  "\u201cSpeed\u201d lowers the render resolution: more FPS and less heat.",
+  "Co-op works over Wi-Fi, a hotspot and VPN (ZeroTier, Tailscale).",
+  "Button layout and size are changed in Settings.",
+  "Call Roman: his friendship unlocks a free taxi.",
+  "Niko's phone gives quick access to friends, missions and taxis.",
+  "Save in a safehouse: the bed is the save point.",
+  "Potato mode cuts shadows, reflections, traffic and far detail for maximum FPS."
+];
 var tips = [
   "Зажмите кнопку двери у машины, чтобы выбросить водителя.",
   "«Скорость» снижает разрешение рендера: больше FPS и меньше нагрев.",
@@ -252,8 +269,10 @@ var tips = [
   "Расположение и размер кнопок меняются в «Настройках».",
   "Звоните Роману: дружба открывает бесплатное такси.",
   "Телефон Нико — это быстрый доступ к друзьям, миссиям и такси.",
-  "Сохраняйтесь в убежище: кровать — точка сохранения."
+  "Сохраняйтесь в убежище: кровать — точка сохранения.",
+  "Режим картошки убирает тени, отражения, трафик и дальние детали ради максимума FPS."
 ], tipIx = Math.floor(Math.random() * tips.length);
+if (LANG === "en") tips = TIPS_EN;
 function showTip() {
   var s = $("tipTxt"); s.style.opacity = 0;
   setTimeout(function () { s.textContent = tips[tipIx]; s.style.opacity = 1; tipIx = (tipIx + 1) % tips.length; }, 450);
@@ -287,30 +306,55 @@ $("sheetOk").onclick = function () {
 };
 try { if (localStorage.getItem(seenKey())) $("newDot").style.display = "none"; } catch (e) {}
 
-// cheats (GTA IV phone numbers)
-var CHEATS = [
-  ["482-555-0100", "Здоровье, броня, патроны"], ["362-555-0100", "Броня"],
-  ["486-555-0150", "Оружие (набор 1)"], ["486-555-0100", "Оружие (набор 2)"],
-  ["267-555-0100", "Снять розыск"], ["267-555-0150", "Повысить розыск"],
-  ["468-555-0100", "Сменить погоду"], ["948-555-0100", "Название песни"],
-  ["359-555-0100", "Вертолёт Annihilator"], ["938-555-0100", "Катер Jetmax"],
-  ["227-555-0100", "FIB Buffalo"], ["227-555-0175", "Comet"],
-  ["227-555-0147", "Turismo"], ["227-555-0168", "Super GT"],
-  ["227-555-0142", "Cognoscenti"], ["625-555-0100", "Мотоцикл NRG-900"],
-  ["625-555-0150", "Мотоцикл Sanchez"]
+// what's new (newest first)
+var NEWS = [
+  ["Режим картошки", "Potato mode", "сам включается на MediaTek Helio: без теней и отражений, простые текстуры, короткая дальность, мало машин и людей. Переключатель справа вверху.",
+   "turns on by itself on MediaTek Helio: no shadows or reflections, simple textures, short draw distance, few cars and pedestrians. Toggle at the top right."],
+  ["English", "Русский / English", "лаунчер на двух языках, выбор при первом запуске и справа вверху.", "the launcher in two languages, chosen on first start and at the top right."],
+  ["Кнопка взаимодействия", "Interaction button", "всегда на экране пешком: лестницы, двери, машины.", "always on screen on foot: ladders, doors, vehicles."],
+  ["Mali", "Mali", "физика как на Adreno, «Нативный» рендер по умолчанию.", "physics as on Adreno, “Native” renderer by default."],
+  ["Драйвер Turnip", "Turnip driver", "Настройки → Драйвер Vulkan → DD-Turnip-Emu, с кэшем шейдеров.", "Settings → Vulkan driver → DD-Turnip-Emu, with a shader cache."],
+  ["Режимы графики", "Graphics modes", "«Качество / Баланс / Скорость» и счётчик времени в игре.", "Quality / Balance / Speed and a time-played counter."]
 ];
-$("cheatList").innerHTML = CHEATS.map(function (c) {
-  return '<div class="cheat"><span>' + c[1] + '</span><b>' + c[0] + '</b></div>';
+$("newList").innerHTML = NEWS.map(function (n) {
+  return "<li><b>" + L(n[0], n[1]) + "</b>: " + L(n[2], n[3]) + "</li>";
 }).join("");
-$("cheatBtn").onclick = function () { $("cheatSheet").classList.add("open"); };
-$("cheatOk").onclick = function () { $("cheatSheet").classList.remove("open"); };
+
+// potato mode: auto (on for MediaTek Helio) / on / off
+var POTATO = "auto", POTATO_ON = false;
+function showPotato() {
+  var v = { auto: L("авто", "auto"), on: L("вкл", "on"), off: L("выкл", "off") }[POTATO];
+  $("potatoTxt").textContent = L("Картошка: ", "Potato: ") + v + (POTATO === "auto" ? (POTATO_ON ? " ✓" : "") : "");
+  $("potatoBtn").style.color = POTATO_ON ? "var(--accent)" : "";
+}
+$("potatoBtn").onclick = function () {
+  POTATO = { auto: "on", on: "off", off: "auto" }[POTATO];
+  POTATO_ON = POTATO === "on" ? true : POTATO === "off" ? false : POTATO_ON;
+  showPotato();
+  go("potato", "v=" + POTATO);
+};
+
+// language
+$("langTxt").textContent = LANG.toUpperCase();
+function setLang(l) {
+  try { localStorage.setItem("nmp_lang", l); } catch (e) {}
+  go("lang", "l=" + l);
+  setTimeout(function () { location.reload(); }, 60);
+}
+$("langBtn").onclick = function () { setLang(LANG === "en" ? "ru" : "en"); };
+Array.prototype.forEach.call(document.querySelectorAll("[data-lang]"), function (b) {
+  b.onclick = function () { setLang(b.getAttribute("data-lang")); };
+});
+try { if (!localStorage.getItem("nmp_lang")) $("langSheet").classList.add("open"); } catch (e) {}
+translateDom(document.body);
+showPotato();
 
 function ago(ms) {
   var d = new Date(ms), now = new Date(), day = 864e5;
   var t = ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
   var startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-  if (ms >= startToday) return "сегодня, " + t;
-  if (ms >= startToday - day) return "вчера, " + t;
+  if (ms >= startToday) return L("сегодня, ", "today, ") + t;
+  if (ms >= startToday - day) return L("вчера, ", "yesterday, ") + t;
   return ("0" + d.getDate()).slice(-2) + "." + ("0" + (d.getMonth() + 1)).slice(-2) + "." + d.getFullYear() + ", " + t;
 }
 
@@ -318,6 +362,10 @@ function plural(n, a, b, c) { var m = n % 100, k = n % 10;
   return (m > 10 && m < 20) ? c : k === 1 ? a : (k >= 2 && k <= 4) ? b : c; }
 function playtime(sec) {
   var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60);
+  if (LANG === "en") {
+    if (h === 0 && m === 0) return sec > 0 ? "under a minute" : "0 min";
+    return (h ? h + " h " : "") + m + " min";
+  }
   if (h === 0 && m === 0) return sec > 0 ? "меньше минуты" : "0 мин";
   return (h ? h + " " + plural(h, "час", "часа", "часов") + " " : "") + m + " мин";
 }
@@ -325,11 +373,11 @@ function playtime(sec) {
 // data from the app: {version, device, thermal(0..6), mode, save:{name, time, thumb, count}}
 window.nmpInit = function (d) {
   if (!d) return;
-  if (d.version) { BUILD = d.version; $("ver").textContent = "4NMP " + d.version; $("newTitle").textContent = "Что нового в " + d.version; }
+  if (d.version) { BUILD = d.version; $("ver").textContent = "4NMP " + d.version; $("newTitle").textContent = L("Что нового в ", "What's new in ") + d.version; }
   try { if (localStorage.getItem(seenKey())) $("newDot").style.display = "none"; else $("newDot").style.display = ""; } catch (e) {}
   if (d.device) $("devTxt").innerHTML = "<b></b>"; if (d.device) $("devTxt").firstChild.textContent = d.device;
   var h = $("heat"); h.className = "dot" + (d.thermal >= 3 ? " hot" : d.thermal >= 1 ? " warn" : "");
-  $("devChip").title = ["Норма", "Тёплый", "Умеренный нагрев", "Сильный нагрев", "Критично", "Критично", "Отключение"][d.thermal || 0];
+  $("devChip").title = (LANG === "en" ? ["Normal", "Warm", "Moderate heat", "Hot", "Critical", "Critical", "Shutdown"] : ["Норма", "Тёплый", "Умеренный нагрев", "Сильный нагрев", "Критично", "Критично", "Отключение"])[d.thermal || 0];
   if (d.modes) d.modes.forEach(function (x) {
     MODE_TXT[x.m] = x.fps + " FPS";
     var b = $("seg").querySelector('[data-m="' + x.m + '"] small');
@@ -337,15 +385,16 @@ window.nmpInit = function (d) {
   });
   if (d.mode) setMode(d.mode, false);
   $("ptimeTxt").textContent = playtime(d.playtime || 0);
+  if (d.potato) { POTATO = d.potato; POTATO_ON = !!d.potatoOn; showPotato(); }
   if (d.save) {
-    $("eyebrow").textContent = "Продолжить историю";
-    $("saveTitle").textContent = "Сохранение " + (d.save.slot || "");
-    $("saveMeta").textContent = ago(d.save.time) + (d.save.count > 1 ? " · всего сохранений: " + d.save.count : "");
+    $("eyebrow").textContent = T("Продолжить историю");
+    $("saveTitle").textContent = L("Сохранение ", "Save ") + (d.save.slot || "");
+    $("saveMeta").textContent = ago(d.save.time) + (d.save.count > 1 ? L(" · всего сохранений: ", " · saves: ") + d.save.count : "");
     if (d.save.thumb) $("thumb").style.backgroundImage = "url(" + d.save.thumb + ")";
   } else {
-    $("eyebrow").textContent = "Начать историю";
-    $("saveTitle").textContent = "Добро пожаловать в Либерти-Сити";
-    $("saveMeta").textContent = d.ready === false ? "Сначала укажите файлы игры: «Файлы игры» внизу." : "Сохранений пока нет: начните новую игру.";
+    $("eyebrow").textContent = T("Начать историю");
+    $("saveTitle").textContent = L("Добро пожаловать в Либерти-Сити", "Welcome to Liberty City");
+    $("saveMeta").textContent = d.ready === false ? L("Сначала укажите файлы игры: «Файлы игры» внизу.", "Point the launcher to your game files first: \u201cGame files\u201d below.") : L("Сохранений пока нет: начните новую игру.", "No saves yet: start a new game.");
   }
 };
 if (/[?&]demo/.test(location.search)) nmpInit({ version: "1.4.1", device: "Snapdragon 8 Gen 5", thermal: 0, mode: "balance", playtime: 66120,

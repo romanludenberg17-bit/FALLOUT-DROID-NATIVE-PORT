@@ -192,6 +192,9 @@ public class NmpHomeActivity extends NmpLauncherActivity {
         case "files": press(1004); break;
         case "telegram": press(1005); break;
         case "mode": setMode(u.getQueryParameter("m")); break;
+        case "potato": setPotato(u.getQueryParameter("v")); break;
+        case "lang": getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+            .putString("lang", "en".equals(u.getQueryParameter("l")) ? "en" : "ru").apply(); break;
         default: break;
       }
     } catch (Throwable t) {
@@ -328,6 +331,99 @@ public class NmpHomeActivity extends NmpLauncherActivity {
     }, "nmp-home").start();
   }
 
+  // ------------------------------------------------------------ potato mode
+  /**
+   * Maximum FPS for weak CPUs/GPUs: engine switches only (no sun shadows, no
+   * water reflections, bilinear textures, short draw / model distance so far
+   * trees and small props drop out, few cars and pedestrians, 540p output).
+   * "auto" turns it on for MediaTek Helio (MT67xx) SoCs.
+   */
+  private static final String POTATO_TAG = "# 4NMP potato mode";
+  private static final String[] POTATO = {
+      "--gta4_output_height_cap=540",
+      "--gta4_native_shadow_interval=0",
+      "--gta4_shadow_distance_scale=0.5",
+      "--gta4_mobile_soft_shadows=false",
+      "--gta4_native_water_reflection_interval=0",
+      "--gta4_native_environment_reflection_interval=8",
+      "--gta4_reflection_resolution=quarter",
+      "--gta4_mobile_bloom=false",
+      "--gta4_motion_blur=false",
+      "--gta4_texture_filtering=bilinear",
+      "--gta4_anisotropic_filtering=1x",
+      "--gta4_draw_distance_scale=0.60",
+      "--gta4_dynamic_draw_distance=true",
+      "--gta4_dynamic_draw_distance_min=0.40",
+      "--gta4_model_lod_distance_scale=0.50",
+      "--gta4_traffic_density_scale=0.15",
+      "--gta4_parked_car_density_scale=0.15",
+      "--gta4_ped_density_scale=0.15",
+      "--gta4_scenario_ped_density_scale=0.15",
+      "--gta4_fps_guard=3",
+      "--android_thermal_guard=true",
+      "--gta4_mobile_cull_opaque=true",
+      "--gta4_mobile_dynamic_cull=true",
+  };
+
+  private static boolean helio() {
+    String soc = "";
+    if (Build.VERSION.SDK_INT >= 31 && Build.SOC_MODEL != null) soc = Build.SOC_MODEL.toUpperCase(Locale.ROOT);
+    String hw = Build.HARDWARE == null ? "" : Build.HARDWARE.toUpperCase(Locale.ROOT);
+    return soc.startsWith("MT67") || hw.startsWith("MT67");
+  }
+
+  private String potatoSetting() {
+    return getSharedPreferences(PREFS, MODE_PRIVATE).getString("potato", "auto");
+  }
+
+  private boolean potatoOn() {
+    String v = potatoSetting();
+    return "on".equals(v) || ("auto".equals(v) && helio());
+  }
+
+  private void setPotato(String v) {
+    if (!"on".equals(v) && !"off".equals(v)) v = "auto";
+    getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString("potato", v).apply();
+    applyPotato();
+  }
+
+  /** Puts the potato block at the end of args.txt (or removes it). */
+  private void applyPotato() {
+    File f = argsFile();
+    if (f == null || !f.isFile()) return;
+    try {
+      String text = new String(readAll(new FileInputStream(f)), StandardCharsets.UTF_8);
+      boolean on = potatoOn();
+      java.util.HashSet<String> keys = new java.util.HashSet<>();
+      for (String l : POTATO) keys.add(l.substring(0, l.indexOf('=') + 1));
+      StringBuilder out = new StringBuilder();
+      boolean inBlock = false;
+      for (String line : text.split("\n", -1)) {
+        if (line.equals(POTATO_TAG)) { inBlock = true; continue; }
+        if (inBlock && line.startsWith("--")) continue;   // our previous block
+        inBlock = false;
+        int eq = line.indexOf('=');
+        if (on && eq > 0 && keys.contains(line.substring(0, eq + 1))) continue;  // profile values replaced
+        out.append(line).append('\n');
+      }
+      while (out.length() > 1 && out.charAt(out.length() - 1) == '\n' && out.charAt(out.length() - 2) == '\n')
+        out.setLength(out.length() - 1);
+      if (on) {
+        out.append(POTATO_TAG).append('\n');
+        for (String l : POTATO) out.append(l).append('\n');
+      }
+      String result = out.toString();
+      if (result.equals(text)) return;
+      File tmp = new File(f.getPath() + ".tmp");
+      FileOutputStream o = new FileOutputStream(tmp);
+      o.write(result.getBytes(StandardCharsets.UTF_8));
+      o.close();
+      tmp.renameTo(f);
+    } catch (Throwable t) {
+      Log.w(TAG, "potato mode not written", t);
+    }
+  }
+
   private String collect() {
     StringBuilder j = new StringBuilder("{");
     try {
@@ -361,6 +457,10 @@ public class NmpHomeActivity extends NmpLauncherActivity {
     String game = null;
     try { game = getSharedPreferences("cache_location", MODE_PRIVATE).getString("game", null); } catch (Throwable ignored) { }
     j.append("\"ready\":").append(game != null).append(',');
+    applyPotato();
+    j.append("\"potato\":").append(q(potatoSetting())).append(',');
+    j.append("\"potatoOn\":").append(potatoOn()).append(',');
+    j.append("\"helio\":").append(helio()).append(',');
     j.append("\"save\":").append(saveJson(game));
     return j.append('}').toString();
   }

@@ -161,6 +161,93 @@
 </div>
 
 <script>
+// ---------------------------------------------------------------- i18n (shared with the main menu)
+var LANG = (function () {
+  try { var v = localStorage.getItem("nmp_lang"); if (v) return v; } catch (e) {}
+  return /^ru/i.test(navigator.language || "") ? "ru" : "en";
+})();
+var EN = {
+"4NMP — Мультиплеер": "4NMP — Multiplayer",
+"4NMP • LAN / ТОЧКА ДОСТУПА • UDP 3074–3076": "4NMP • LAN / HOTSPOT • UDP 3074–3076",
+"4NMP • P2P БЕЗ СЕРВЕРА": "4NMP • P2P, NO SERVER",
+"Co-op лобби": "Co-op lobby",
+"IP хоста": "Host IP",
+". Все игроки — в одной Wi-Fi сети или на точке доступа одного из телефонов. Сервер не нужен.": ". All players on one Wi-Fi network or on one phone's hotspot. No server needed.",
+"Бесплатная виртуальная сеть через интернет. Установите ZeroTier One на оба телефона, создайте сеть на my.zerotier.com и подключите к ней оба устройства. Во вкладке Co-op оба игрока вписывают свой ZeroTier-IP в «Мой IP VPN»; второй жмёт «Подключиться по IP» с ZeroTier-IP хоста.": "A free virtual network over the internet. Install ZeroTier One on both phones, create a network at my.zerotier.com and join both devices. In the Co-op tab both players enter their ZeroTier IP in “My VPN IP”; the second one taps “Connect by IP” with the host's ZeroTier IP.",
+"Бой насмерть": "Deathmatch",
+"В игре:": "In game:",
+"Введите IP вида 192.168.0.10": "Enter an IP like 192.168.0.10",
+"Вечеринка": "Party Mode",
+"Взрыв базы II": "Turf War",
+"Война за территорию": "Territory War",
+"Войти": "Join",
+"Второй игрок": "Second player",
+"Гонки / GTA-гонки": "Races / GTA Race",
+"Добавить друга": "Add friend",
+"Друг": "Friend",
+"Друзей пока нет.": "No friends yet.",
+"Друзья": "Friends",
+"Игра по сети": "Online play",
+"Игра сначала загрузит сюжет — так устроена GTA IV: мультиплеер открывается из телефона Нико (": "The game loads the story first — that is how GTA IV works: multiplayer opens from Niko's phone (",
+"Имя": "Name",
+"Интернет: Tailscale / Radmin": "Internet: Tailscale / Radmin",
+"Интернет: ZeroTier": "Internet: ZeroTier",
+"Искать в сети": "Search the network",
+"Командный бой": "Team Deathmatch",
+"Копы и бандиты": "Cops 'n' Crooks",
+"Локальная сеть": "Local network",
+"Локальная сеть / точка доступа": "Local network / hotspot",
+"Миссия:": "Mission:",
+"Мой IP VPN": "My VPN IP",
+"Мультиплеер": "Multiplayer",
+"НАЗАД": "BACK",
+"Нажмите на друга слева, чтобы подключиться к его игре.": "Tap a friend on the left to join their game.",
+"Найти игру": "Find a game",
+"Найти по Wi-Fi": "Find on Wi-Fi",
+"Ник": "Nickname",
+"Очистить список": "Clear list",
+"Петля палача": "Hangman's NOOSE",
+"Петля палача (Hangman's NOOSE)": "Hangman's NOOSE",
+"Подключите оба телефона к одной сети Tailscale (или Radmin VPN). Multicast там не проходит, поэтому второй игрок жмёт «Подключиться по IP» и вводит адрес хоста из приложения VPN (100.x.x.x).": "Connect both phones to one Tailscale (or Radmin VPN) network. Multicast does not pass there, so the second player taps “Connect by IP” and enters the host address from the VPN app (100.x.x.x).",
+"Подключиться по IP": "Connect by IP",
+"Пока пусто.": "Nothing here yet.",
+"Последний хост": "Last host",
+"Публичных серверов для этой версии игры нет. Сервер сообщества Liberty Recompiled (community-server, Docker) можно поднять на своём VPS, но режим Community в Android-сборке пока не включён — используйте ZeroTier.": "There are no public servers for this version of the game. The Liberty Recompiled community server (community-server, Docker) can run on your own VPS, but Community mode is not enabled in the Android build yet — use ZeroTier.",
+"Работа на мафию": "Mafiya Work",
+"Режим:": "Mode:",
+"Свободный режим": "Free Mode",
+"Свой сервер сообщества": "Your own community server",
+"Серверы": "Servers",
+"Слева — хосты, к которым вы подключались. Нажмите, чтобы зайти снова.": "On the left — hosts you joined before. Tap one to join again.",
+"Создать игру": "Host a game",
+"Срыв сделки": "Deal Breaker",
+"Телефоны в одной Wi-Fi сети или на точке доступа одного из них. Сессии находятся автоматически, сервер не нужен.": "Phones on one Wi-Fi network or on one phone's hotspot. Sessions are found automatically, no server needed.",
+"Угон автомобилей": "Car Jack City",
+"Хост": "Host",
+"Через VPN (ZeroTier/Tailscale/Radmin) оба игрока вписывают свой VPN-IP в «Мой IP VPN», второй — «Подключиться по IP» с VPN-IP хоста. Если в Wi-Fi игра не видна — «Подключиться по IP». IP хоста: Настройки → Wi-Fi → сеть → IP-адрес (у точки доступа обычно 192.168.43.1).": "Over VPN (ZeroTier/Tailscale/Radmin) both players enter their VPN IP in “My VPN IP”; the second one uses “Connect by IP” with the host's VPN IP. If the game is not visible on Wi-Fi, use “Connect by IP”. Host IP: Settings → Wi-Fi → network → IP address (a hotspot is usually 192.168.43.1).",
+"Я хост": "I'm the host",
+"авто": "auto",
+"до 16": "up to 16",
+"жмёт «Найти по Wi-Fi» и выбирает игру хоста в списке.": "taps “Find on Wi-Fi” and picks the host's game in the list.",
+"жмёт «Я хост», в игре: телефон → Мультиплеер → кооп-миссия → создать.": "taps “I'm the host”, then in the game: phone → Multiplayer → co-op mission → create.",
+"кооп 2–16": "co-op 2–16",
+"кооп 2–4": "co-op 2–4",
+"по IP": "by IP",
+"телефон → Мультиплеер": "phone → Multiplayer",
+"только для игры через VPN": "only for playing over VPN",
+"→ режим. Хост создаёт матч, остальные выбирают его в списке.": "→ mode. The host creates a match, the others pick it in the list."
+};
+function T(s) { return LANG === "en" && EN[s] ? EN[s] : s; }
+function translateDom(root) {
+  if (LANG !== "en") return;
+  var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n, list = [];
+  while ((n = w.nextNode())) list.push(n);
+  list.forEach(function (t) { var k = t.nodeValue.trim(); if (k && EN[k]) t.nodeValue = t.nodeValue.replace(k, EN[k]); });
+  Array.prototype.forEach.call(root.querySelectorAll("[placeholder]"), function (e) {
+    var k = e.getAttribute("placeholder"); if (EN[k]) e.setAttribute("placeholder", EN[k]); });
+  if (EN[document.title]) document.title = EN[document.title];
+}
+
 var store = {
   get: function (k, d) { try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -189,7 +276,7 @@ function launch(params) {
   go("nmp://launch_coop?" + params + "&nick=" + encodeURIComponent(nick() + extra));
 }
 function join(ip, name) {
-  if (!validIp(ip)) { toast("Введите IP вида 192.168.0.10"); return; }
+  if (!validIp(ip)) { toast(T("Введите IP вида 192.168.0.10")); return; }
   remember(ip, name); launch("ip=" + encodeURIComponent(ip));
 }
 
@@ -203,7 +290,7 @@ function pick(attr, target) {
   Array.prototype.forEach.call(document.querySelectorAll("[data-" + attr + "]"), function (r) {
     r.addEventListener("click", function () {
       Array.prototype.forEach.call(document.querySelectorAll("[data-" + attr + "]"), function (x) { x.classList.remove("sel"); });
-      r.classList.add("sel"); $(target).textContent = r.dataset[attr];
+      r.classList.add("sel"); $(target).textContent = T(r.dataset[attr]);
     });
   });
 }
@@ -211,7 +298,7 @@ function listItem(label, sub, onGo, onDel) {
   var d = document.createElement("div"); d.className = "item";
   var s = document.createElement("span"); s.textContent = label;
   if (sub && sub !== label) { var sm = document.createElement("small"); sm.textContent = sub; s.appendChild(sm); } d.appendChild(s);
-  var b = document.createElement("span"); b.className = "btn"; b.textContent = "Войти"; b.onclick = onGo; d.appendChild(b);
+  var b = document.createElement("span"); b.className = "btn"; b.textContent = T("Войти"); b.onclick = onGo; d.appendChild(b);
   if (onDel) { var x = document.createElement("span"); x.className = "btn"; x.textContent = "×"; x.onclick = onDel; d.appendChild(x); }
   return d;
 }
@@ -219,10 +306,10 @@ function render() {
   var recent = store.get("recent", []);
   $("coopRecent").textContent = recent.length ? recent[0].name : "—";
   var rl = $("recentList"); rl.innerHTML = "";
-  if (!recent.length) { var p = document.createElement("p"); p.textContent = "Пока пусто."; rl.appendChild(p); }
+  if (!recent.length) { var p = document.createElement("p"); p.textContent = T("Пока пусто."); rl.appendChild(p); }
   recent.forEach(function (r) { rl.appendChild(listItem(r.name, r.ip, function () { join(r.ip, r.name); })); });
   var friends = store.get("friends", []), fl = $("friendList"); fl.innerHTML = "";
-  if (!friends.length) { var q = document.createElement("p"); q.textContent = "Друзей пока нет."; fl.appendChild(q); }
+  if (!friends.length) { var q = document.createElement("p"); q.textContent = T("Друзей пока нет."); fl.appendChild(q); }
   friends.forEach(function (f, i) {
     fl.appendChild(listItem(f.name, f.ip, function () { join(f.ip, f.name); },
       function () { friends.splice(i, 1); store.set("friends", friends); render(); }));
@@ -246,7 +333,7 @@ $("srvScan").onclick = function () { launch("lan=1"); };
 $("srvClear").onclick = function () { store.set("recent", []); render(); };
 $("fAdd").onclick = function () {
   var name = cleanNick($("fName").value), ip = $("fIp").value.trim();
-  if (!validIp(ip)) { toast("Введите IP вида 192.168.0.10"); return; }
+  if (!validIp(ip)) { toast(T("Введите IP вида 192.168.0.10")); return; }
   var friends = store.get("friends", []); friends.push({ name: name, ip: ip }); store.set("friends", friends);
   $("fName").value = $("fIp").value = ""; render(); go("nmp://add_friend");
 };
@@ -256,10 +343,10 @@ window.addEventListener("keydown", function (e) {
   if (e.key === "Escape" || (e.key === "Backspace" && document.activeElement.tagName !== "INPUT")) closeHub();
 });
 var SRV = {
-  lan: ["Локальная сеть", "Телефоны в одной Wi-Fi сети или на точке доступа одного из них. Сессии находятся автоматически, сервер не нужен."],
-  zt: ["Интернет: ZeroTier", "Бесплатная виртуальная сеть через интернет. Установите ZeroTier One на оба телефона, создайте сеть на my.zerotier.com и подключите к ней оба устройства. Во вкладке Co-op оба игрока вписывают свой ZeroTier-IP в «Мой IP VPN»; второй жмёт «Подключиться по IP» с ZeroTier-IP хоста."],
-  vpn: ["Интернет: Tailscale / Radmin", "Подключите оба телефона к одной сети Tailscale (или Radmin VPN). Multicast там не проходит, поэтому второй игрок жмёт «Подключиться по IP» и вводит адрес хоста из приложения VPN (100.x.x.x)."],
-  own: ["Свой сервер сообщества", "Публичных серверов для этой версии игры нет. Сервер сообщества Liberty Recompiled (community-server, Docker) можно поднять на своём VPS, но режим Community в Android-сборке пока не включён — используйте ZeroTier."]
+  lan: [T("Локальная сеть"), T("Телефоны в одной Wi-Fi сети или на точке доступа одного из них. Сессии находятся автоматически, сервер не нужен.")],
+  zt: [T("Интернет: ZeroTier"), T("Бесплатная виртуальная сеть через интернет. Установите ZeroTier One на оба телефона, создайте сеть на my.zerotier.com и подключите к ней оба устройства. Во вкладке Co-op оба игрока вписывают свой ZeroTier-IP в «Мой IP VPN»; второй жмёт «Подключиться по IP» с ZeroTier-IP хоста.")],
+  vpn: [T("Интернет: Tailscale / Radmin"), T("Подключите оба телефона к одной сети Tailscale (или Radmin VPN). Multicast там не проходит, поэтому второй игрок жмёт «Подключиться по IP» и вводит адрес хоста из приложения VPN (100.x.x.x).")],
+  own: [T("Свой сервер сообщества"), T("Публичных серверов для этой версии игры нет. Сервер сообщества Liberty Recompiled (community-server, Docker) можно поднять на своём VPS, но режим Community в Android-сборке пока не включён — используйте ZeroTier.")]
 };
 function showSrv(k) { $("srvTitle").textContent = SRV[k][0]; $("srvText").textContent = SRV[k][1]; }
 Array.prototype.forEach.call(document.querySelectorAll("[data-srv]"), function (r) {
@@ -270,6 +357,7 @@ Array.prototype.forEach.call(document.querySelectorAll("[data-srv]"), function (
 });
 showSrv("lan");
 show(store.get("tab", "coop"));
+translateDom(document.body);
 </script>
 </body>
 </html>
