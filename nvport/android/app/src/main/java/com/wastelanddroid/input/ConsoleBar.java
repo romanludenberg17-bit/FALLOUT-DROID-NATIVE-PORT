@@ -42,7 +42,7 @@ public final class ConsoleBar extends LinearLayout {
         field.setSingleLine(true);
         field.setTextColor(0xFF1AFF80);
         field.setHintTextColor(0x881AFF80);
-        field.setHint("Команда консоли");
+        field.setHint(com.wastelanddroid.util.L.t("Команда консоли", "Console command"));
         field.setTypeface(mono);
         field.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
         field.setBackgroundColor(0x33000000);
@@ -58,7 +58,7 @@ public final class ConsoleBar extends LinearLayout {
         });
         addView(field, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f));
         addView(button(c, mono, "▲", v -> tap(103)));
-        addView(button(c, mono, "ВВОД", v -> send()));
+        addView(button(c, mono, com.wastelanddroid.util.L.t("ВВОД", "ENTER"), v -> send()));
         addView(button(c, mono, "✕", v -> tap(41)));
         setVisibility(GONE);
     }

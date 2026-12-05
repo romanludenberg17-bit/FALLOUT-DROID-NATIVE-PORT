@@ -114,7 +114,7 @@ public final class SaveStore {
             return importZip(inputStream);
         }
         if (!acceptsFile(str)) {
-            throw new IOException("'" + str + "' — не файл сохранения (.fos)");
+            throw new IOException("'" + str + com.wastelanddroid.util.L.t("' — не файл сохранения (.fos)", "' — not a save file (.fos)"));
         }
         writeAtomic(inputStream, new File(this.dir, new File(str).getName()));
         return isSave(str) ? 1 : 0;
@@ -151,7 +151,7 @@ public final class SaveStore {
         if (i != 0) {
             return i;
         }
-        throw new IOException("В архиве нет файлов .fos");
+        throw new IOException(com.wastelanddroid.util.L.t("В архиве нет файлов .fos", "The archive has no .fos files"));
     }
 
     private static void writeAtomic(InputStream inputStream, File file) throws IOException {
@@ -161,10 +161,10 @@ public final class SaveStore {
             Files2.copy(inputStream, fileOutputStream);
             fileOutputStream.close();
             if (file.exists() && !file.delete()) {
-                throw new IOException("Не удалось заменить " + file.getName());
+                throw new IOException(com.wastelanddroid.util.L.t("Не удалось заменить ", "Could not replace") + file.getName());
             }
             if (!file2.renameTo(file)) {
-                throw new IOException("Не удалось сохранить " + file.getName());
+                throw new IOException(com.wastelanddroid.util.L.t("Не удалось сохранить ", "Could not save") + file.getName());
             }
         } catch (Throwable th) {
             try {

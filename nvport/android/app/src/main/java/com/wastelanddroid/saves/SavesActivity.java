@@ -54,17 +54,17 @@ public final class SavesActivity extends Activity {
         int iDp = Ui.dp(this, 20.0f);
         linearLayoutColumn.setPadding(iDp, Ui.dp(this, 12.0f), iDp, Ui.dp(this, 12.0f));
         LinearLayout linearLayoutRow = Ui.row(this);
-        TextView textViewLabel = Ui.label(this, "СОХРАНЕНИЯ | " + this.game.title.toUpperCase());
+        TextView textViewLabel = Ui.label(this, com.wastelanddroid.util.L.t("СОХРАНЕНИЯ | ", "SAVES |") + this.game.title.toUpperCase());
         textViewLabel.setTextSize(20.0f);
         textViewLabel.setTypeface(Ui.mono(true));
         linearLayoutRow.addView(textViewLabel, Ui.weight());
-        linearLayoutRow.addView(Ui.button(this, R.drawable.ic_download, "Добавить сохранения", new View.OnClickListener() { // from class: com.wastelanddroid.saves.SavesActivity$$ExternalSyntheticLambda6
+        linearLayoutRow.addView(Ui.button(this, R.drawable.ic_download, com.wastelanddroid.util.L.t("Добавить сохранения", "Add saves"), new View.OnClickListener() { // from class: com.wastelanddroid.saves.SavesActivity$$ExternalSyntheticLambda6
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
                 SavesActivity.this.lambda$onCreate$0(view);
             }
         }));
-        linearLayoutRow.addView(Ui.ghostButton(this, R.drawable.ic_upload, "Экспорт всех", new View.OnClickListener() { // from class: com.wastelanddroid.saves.SavesActivity$$ExternalSyntheticLambda7
+        linearLayoutRow.addView(Ui.ghostButton(this, R.drawable.ic_upload, com.wastelanddroid.util.L.t("Экспорт всех", "Export all"), new View.OnClickListener() { // from class: com.wastelanddroid.saves.SavesActivity$$ExternalSyntheticLambda7
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
                 SavesActivity.this.lambda$onCreate$1(view);
@@ -74,14 +74,14 @@ public final class SavesActivity extends Activity {
         Anim.enterFromTop(linearLayoutRow, 0L);
         LinearLayout linearLayoutRow2 = Ui.row(this);
         linearLayoutRow2.setGravity(48);
-        LinearLayout linearLayoutCard = Ui.card(this, "В игре (новые сверху)");
+        LinearLayout linearLayoutCard = Ui.card(this, com.wastelanddroid.util.L.t("В игре (новые сверху)", "In the game (newest first)"));
         LinearLayout linearLayoutColumn2 = Ui.column(this);
         this.list = linearLayoutColumn2;
         linearLayoutCard.addView(linearLayoutColumn2);
-        linearLayoutCard.addView(Ui.hint(this, "Добавляйте файлы .fos (вместе с .fose/.nvse, если есть) или .zip с ними. Сохранения с ПК подходят как есть."));
+        linearLayoutCard.addView(Ui.hint(this, com.wastelanddroid.util.L.t("Добавляйте файлы .fos (вместе с .fose/.nvse, если есть) или .zip с ними. Сохранения с ПК подходят как есть.", "Add .fos files (with their .fose/.nvse if there are any) or a .zip with them. Saves from the PC work as they are.")));
         linearLayoutRow2.addView(scroll(linearLayoutCard), new LinearLayout.LayoutParams(0, -1, 1.5f));
         linearLayoutRow2.addView(new View(this), new LinearLayout.LayoutParams(Ui.dp(this, 14.0f), 1));
-        LinearLayout linearLayoutCard2 = Ui.card(this, "Автокопии перед запуском");
+        LinearLayout linearLayoutCard2 = Ui.card(this, com.wastelanddroid.util.L.t("Автокопии перед запуском", "Backups before each start"));
         LinearLayout linearLayoutColumn3 = Ui.column(this);
         this.backups = linearLayoutColumn3;
         linearLayoutCard2.addView(linearLayoutColumn3);
@@ -118,20 +118,20 @@ public final class SavesActivity extends Activity {
         this.list.removeAllViews();
         List<SaveStore.Save> list = this.store.list();
         if (list.isEmpty()) {
-            this.list.addView(Ui.hint(this, "Сохранений пока нет."));
+            this.list.addView(Ui.hint(this, com.wastelanddroid.util.L.t("Сохранений пока нет.", "No saves yet.")));
         }
         SimpleDateFormat simpleDateFormat = new SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.getDefault());
         int i = 0;
         for (final SaveStore.Save save : list) {
             LinearLayout linearLayoutRow = Ui.row(this);
             linearLayoutRow.setBackground(Ui.rounded(i % 2 == 0 ? Ui.tint(18) : 0, 0, 8.0f, this));
-            TextView textViewLabel = Ui.label(this, save.title() + "\n" + simpleDateFormat.format(new Date(save.file.lastModified())) + " | " + (save.size() / 1024) + " КБ" + (save.companions.isEmpty() ? "" : " | +" + save.companions.size()));
+            TextView textViewLabel = Ui.label(this, save.title() + "\n" + simpleDateFormat.format(new Date(save.file.lastModified())) + " | " + (save.size() / 1024) + com.wastelanddroid.util.L.t(" КБ", " KB") + (save.companions.isEmpty() ? "" : " | +" + save.companions.size()));
             textViewLabel.setTextSize(13.0f);
             linearLayoutRow.addView(textViewLabel, Ui.weight());
             if (save.file.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".nvfsave")) {
-                linearLayoutRow.addView(Ui.button(this, "Загрузить", v -> loadSave(save)));
+                linearLayoutRow.addView(Ui.button(this, com.wastelanddroid.util.L.t("Загрузить", "Load"), v -> loadSave(save)));
             }
-            linearLayoutRow.addView(Ui.styledButton(this, "Удалить", new View.OnClickListener() { // from class: com.wastelanddroid.saves.SavesActivity$$ExternalSyntheticLambda0
+            linearLayoutRow.addView(Ui.styledButton(this, com.wastelanddroid.util.L.t("Удалить", "Delete"), new View.OnClickListener() { // from class: com.wastelanddroid.saves.SavesActivity$$ExternalSyntheticLambda0
                 @Override // android.view.View.OnClickListener
                 public final void onClick(View view) {
                     SavesActivity.this.lambda$render$3(save, view);
@@ -146,13 +146,13 @@ public final class SavesActivity extends Activity {
         this.backups.removeAllViews();
         List<File> listBackups = SaveStore.backups(new File(FalloutEngine.homeDir(this, this.game.id), "save_backups"), this.game);
         if (listBackups.isEmpty()) {
-            this.backups.addView(Ui.hint(this, "Копии создаются автоматически перед каждым запуском игры (последние 5)."));
+            this.backups.addView(Ui.hint(this, com.wastelanddroid.util.L.t("Копии создаются автоматически перед каждым запуском игры (последние 5).", "Backups are made automatically before each game start (the last 5).")));
         }
         for (final File file : listBackups) {
             LinearLayout linearLayoutRow2 = Ui.row(this);
             String[] list2 = file.list();
-            linearLayoutRow2.addView(Ui.label(this, prettyStamp(file.getName()) + "\n" + (list2 == null ? 0 : list2.length) + " файлов"), Ui.weight());
-            linearLayoutRow2.addView(Ui.ghostButton(this, "Вернуть", new View.OnClickListener() { // from class: com.wastelanddroid.saves.SavesActivity$$ExternalSyntheticLambda1
+            linearLayoutRow2.addView(Ui.label(this, prettyStamp(file.getName()) + "\n" + (list2 == null ? 0 : list2.length) + com.wastelanddroid.util.L.t(" файлов", " files")), Ui.weight());
+            linearLayoutRow2.addView(Ui.ghostButton(this, com.wastelanddroid.util.L.t("Вернуть", "Restore"), new View.OnClickListener() { // from class: com.wastelanddroid.saves.SavesActivity$$ExternalSyntheticLambda1
                 @Override // android.view.View.OnClickListener
                 public final void onClick(View view) {
                     SavesActivity.this.lambda$render$5(file, view);
@@ -164,12 +164,12 @@ public final class SavesActivity extends Activity {
 
     /* JADX INFO: Access modifiers changed from: private */
     public /* synthetic */ void lambda$render$3(final SaveStore.Save save, View view) {
-        new AlertDialog.Builder(this).setTitle("Удалить '" + save.title() + "'?").setPositiveButton("Удалить", new DialogInterface.OnClickListener() { // from class: com.wastelanddroid.saves.SavesActivity$$ExternalSyntheticLambda4
+        new AlertDialog.Builder(this).setTitle(com.wastelanddroid.util.L.t("Удалить '", "Delete '") + save.title() + "'?").setPositiveButton(com.wastelanddroid.util.L.t("Удалить", "Delete"), new DialogInterface.OnClickListener() { // from class: com.wastelanddroid.saves.SavesActivity$$ExternalSyntheticLambda4
             @Override // android.content.DialogInterface.OnClickListener
             public final void onClick(DialogInterface dialogInterface, int i) {
                 SavesActivity.this.lambda$render$2(save, dialogInterface, i);
             }
-        }).setNegativeButton("Отмена", (DialogInterface.OnClickListener) null).show();
+        }).setNegativeButton(com.wastelanddroid.util.L.t("Отмена", "Cancel"), (DialogInterface.OnClickListener) null).show();
     }
 
     /* JADX INFO: Access modifiers changed from: private */
@@ -180,21 +180,21 @@ public final class SavesActivity extends Activity {
 
     /* JADX INFO: Access modifiers changed from: private */
     public /* synthetic */ void lambda$render$5(final File file, View view) {
-        new AlertDialog.Builder(this).setTitle("Восстановить копию?").setMessage("Файлы из копии будут добавлены к текущим (одноимённые — заменены).").setPositiveButton("Восстановить", new DialogInterface.OnClickListener() { // from class: com.wastelanddroid.saves.SavesActivity$$ExternalSyntheticLambda3
+        new AlertDialog.Builder(this).setTitle(com.wastelanddroid.util.L.t("Восстановить копию?", "Restore the backup?")).setMessage(com.wastelanddroid.util.L.t("Файлы из копии будут добавлены к текущим (одноимённые — заменены).", "The files from the backup will be added to the current ones (those with the same name replaced).")).setPositiveButton(com.wastelanddroid.util.L.t("Восстановить", "Restore"), new DialogInterface.OnClickListener() { // from class: com.wastelanddroid.saves.SavesActivity$$ExternalSyntheticLambda3
             @Override // android.content.DialogInterface.OnClickListener
             public final void onClick(DialogInterface dialogInterface, int i) {
                 SavesActivity.this.lambda$render$4(file, dialogInterface, i);
             }
-        }).setNegativeButton("Отмена", (DialogInterface.OnClickListener) null).show();
+        }).setNegativeButton(com.wastelanddroid.util.L.t("Отмена", "Cancel"), (DialogInterface.OnClickListener) null).show();
     }
 
     /* JADX INFO: Access modifiers changed from: private */
     public /* synthetic */ void lambda$render$4(File file, DialogInterface dialogInterface, int i) {
         try {
             this.store.restoreBackup(file);
-            toast("Восстановлено");
+            toast(com.wastelanddroid.util.L.t("Восстановлено", "Restored"));
         } catch (Exception e) {
-            toast("Ошибка: " + e.getMessage());
+            toast(com.wastelanddroid.util.L.t("Ошибка: ", "Error:") + e.getMessage());
         }
         render();
     }
@@ -288,7 +288,7 @@ public final class SavesActivity extends Activity {
 
     /* JADX INFO: Access modifiers changed from: private */
     public /* synthetic */ void lambda$onActivityResult$6(int i, StringBuilder sb) {
-        toast("Добавлено сохранений: " + i + ((Object) sb));
+        toast(com.wastelanddroid.util.L.t("Добавлено сохранений: ", "Saves added:") + i + ((Object) sb));
         render();
     }
 
@@ -318,9 +318,9 @@ public final class SavesActivity extends Activity {
 
     private void exportAll() {
         try {
-            toast("Скопировано в " + this.store.exportAll().getPath());
+            toast(com.wastelanddroid.util.L.t("Скопировано в ", "Copied to") + this.store.exportAll().getPath());
         } catch (Exception e) {
-            toast("Ошибка экспорта: " + e.getMessage());
+            toast(com.wastelanddroid.util.L.t("Ошибка экспорта: ", "Export error:") + e.getMessage());
         }
     }
 

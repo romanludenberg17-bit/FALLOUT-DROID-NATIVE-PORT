@@ -41,18 +41,18 @@ public final class GameFiles {
     public static Report validate(GameDef gameDef, File file) {
         Report report = new Report();
         if (file == null || !file.isDirectory() || !file.canRead()) {
-            report.errors.add("Папка недоступна. Выдайте разрешение 'Доступ ко всем файлам'.");
+            report.errors.add(com.wastelanddroid.util.L.t("Папка недоступна. Выдайте разрешение 'Доступ ко всем файлам'.", "The folder is not accessible. Grant the 'All files access' permission."));
             return report;
         }
         for (String str : gameDef.requiredFiles) {
             if (Files2.findCaseInsensitive(file, str) == null) {
-                report.errors.add("Не найден: " + str);
+                report.errors.add(com.wastelanddroid.util.L.t("Не найден: ", "Not found:") + str);
             }
         }
         for (String str2 : gameDef.dlcs) {
             if (Files2.findCaseInsensitive(file, "Data/" + str2 + ".esm") != null) {
                 if (Files2.findCaseInsensitive(file, "Data/" + str2 + " - Main.bsa") == null) {
-                    report.warnings.add("DLC " + str2 + ": найден .esm, но нет '" + str2 + " - Main.bsa' — возможен вылет при загрузке.");
+                    report.warnings.add("DLC " + str2 + com.wastelanddroid.util.L.t(": найден .esm, но нет '", ": an .esm was found, but no '") + str2 + com.wastelanddroid.util.L.t(" - Main.bsa' — возможен вылет при загрузке.", " - Main.bsa' — the game may crash while loading."));
                 }
                 report.dlcs.add(str2);
             }
@@ -60,7 +60,7 @@ public final class GameFiles {
         // Native engine (v2): the game's .exe, script extender, d3d9.dll and the LAA patch of the
         // Proton build are not used; only Data/ (masters, BSA archives, loose files) is read.
         if (!file.canWrite()) {
-            report.warnings.add("Папка только для чтения: моды не смогут устанавливаться в Data/.");
+            report.warnings.add(com.wastelanddroid.util.L.t("Папка только для чтения: моды не смогут устанавливаться в Data/.", "The folder is read-only: mods cannot be installed into Data/."));
         }
         return report;
     }

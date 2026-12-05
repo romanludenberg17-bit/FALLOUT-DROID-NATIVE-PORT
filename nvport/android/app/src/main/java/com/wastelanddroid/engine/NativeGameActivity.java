@@ -33,6 +33,7 @@ public class NativeGameActivity extends GameActivity implements QuickPanel.Host 
 
     @Override
     protected void onCreate(Bundle state) {
+        com.wastelanddroid.util.L.init(this);
         // A Java crash in the game's process: its stack goes to java_crash.txt for the report.
         final Thread.UncaughtExceptionHandler before = Thread.getDefaultUncaughtExceptionHandler();
         Thread.setDefaultUncaughtExceptionHandler((t, e) -> {
@@ -529,7 +530,7 @@ public class NativeGameActivity extends GameActivity implements QuickPanel.Host 
             return false;
         }
         android.util.Log.i("NVForever", "graphics device lost: starting again from " + (save == null ? "the main menu" : save));
-        android.widget.Toast.makeText(this, (save == null ? "Сбой видеодрайвера — перезапуск игры" : "Сбой видеодрайвера — перезапуск с последнего сохранения") + (lite ? "; этот запуск — с упрощённой графикой, следующий снова с вашей" : safeLevel == 0 ? "" : safeLevel >= 2 ? "; графика снижена (разрешение, текстуры, тени)" : "; тени, MSAA и трава выключены"), android.widget.Toast.LENGTH_LONG).show();
+        android.widget.Toast.makeText(this, (save == null ? com.wastelanddroid.util.L.t("Сбой видеодрайвера — перезапуск игры", "Graphics driver failure — restarting the game") : com.wastelanddroid.util.L.t("Сбой видеодрайвера — перезапуск с последнего сохранения", "Graphics driver failure — restarting from the last save")) + (lite ? com.wastelanddroid.util.L.t("; этот запуск — с упрощённой графикой, следующий снова с вашей", "; this start has simplified graphics, the next one has yours again") : safeLevel == 0 ? "" : safeLevel >= 2 ? com.wastelanddroid.util.L.t("; графика снижена (разрешение, текстуры, тени)", "; graphics lowered (resolution, textures, shadows)") : com.wastelanddroid.util.L.t("; тени, MSAA и трава выключены", "; shadows, MSAA and grass off")), android.widget.Toast.LENGTH_LONG).show();
         restartGame();
         return true;
     }
@@ -582,7 +583,7 @@ public class NativeGameActivity extends GameActivity implements QuickPanel.Host 
             NativeInput.key(63, false);
         } catch (UnsatisfiedLinkError ignored) {
         }
-        android.widget.Toast.makeText(this, "Сохранение и выход…", android.widget.Toast.LENGTH_SHORT).show();
+        android.widget.Toast.makeText(this, com.wastelanddroid.util.L.t("Сохранение и выход…", "Saving and quitting…"), android.widget.Toast.LENGTH_SHORT).show();
         restarting = true;
         ui.postDelayed(() -> {
             com.wastelanddroid.util.Prefs.get(this).edit().putBoolean(com.wastelanddroid.util.Prefs.LAUNCH_PENDING, false).commit();

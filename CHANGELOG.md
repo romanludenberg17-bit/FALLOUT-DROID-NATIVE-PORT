@@ -1,5 +1,28 @@
 # Fallout Droid Native — CHANGELOG
 
+## 2.0.0-alpha58 (357)
+- alpha57's intro video taken out again (the owner changed his mind); this build goes on
+  from alpha56.
+- Language: Russian or English for the whole app — the launcher, the setup, the Android
+  screens (settings, controls editor, saves, mods, the in-game panel, loading tips) and the
+  engine's own menus (its `language` setting follows the app). Chosen on the first setup
+  screen and in Settings → Appearance; until chosen, Russian on a phone in Russian,
+  Ukrainian or Belarusian, English elsewhere (`util/L.java`).
+  - Launcher: every Russian text of the page has an English one (`assets/ui/i18n_en.js`,
+    801 texts: the interface, the 52 guides, the mod store, the setup, messages); a small
+    script replaces them as they appear, texts set later by the scripts and alerts
+    included, capitals kept. Checked in a browser: no Russian left on any tab, guide or
+    dialog opened.
+  - Android screens: 418 texts through `L.t(ru, en)`.
+- First setup screen: a new first step, the language (two large cards); each step slides in
+  from the side it was moved to, its lines come in one by one, the step list's current row
+  grows in, a progress bar runs to the step reached, the title flickers like the game's
+  terminals, the main button breathes and every button gives under the finger.
+- Launcher animations: tabs and settings sections slide in with their cards one by one,
+  the first screen comes in piece by piece, buttons squeeze and ripple from the touch,
+  dialogs pop in, the PLAY button breathes with a passing sheen. Less motion when the
+  system asks for it.
+
 ## 2.0.0-alpha56 (355)
 - Crash with TAA on a phone fixed (a tester's report, alpha55, Snapdragon 8 Gen 5: "the
   game stops", Vulkan validation in `taa_pass`, "Attachments have differing sizes: 1100 x

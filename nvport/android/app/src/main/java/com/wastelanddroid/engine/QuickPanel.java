@@ -37,7 +37,10 @@ public final class QuickPanel extends FrameLayout {
     /** Accent colours of the keys: amber (New Vegas), green (Fallout 3), blue, white, red. */
     private static final int[] ACCENTS = {0xFFFFB840, 0xFF1AFF80, 0xFF2ECFFF, 0xFFE6F0FF, 0xFFFF5A3C};
     private static final String[] FPS_CHOICES = {"auto", "30", "60", "90", "120", "144", "off"};
-    private static final String[] FPS_LABELS = {"АВТО", "30", "60", "90", "120", "144", "БЕЗ"};
+    private static String[] FPS_LABELS() {
+        // The language may change while the class is loaded.
+        return new String[]{com.wastelanddroid.util.L.t("АВТО", "AUTO"), "30", "60", "90", "120", "144", com.wastelanddroid.util.L.t("БЕЗ", "NONE")};
+    }
 
     private final Host host;
     private final LinearLayout column;
@@ -126,12 +129,12 @@ public final class QuickPanel extends FrameLayout {
         column.removeAllViews();
         ((View) column.getParent()).setBackground(box(accent, 0xF20B0F0B));
 
-        TextView title = text("ПАНЕЛЬ FALLOUT DROID", 18, accent);
+        TextView title = text(com.wastelanddroid.util.L.t("ПАНЕЛЬ FALLOUT DROID", "FALLOUT DROID PANEL"), 18, accent);
         title.setTypeface(font(), Typeface.BOLD);
         column.addView(title);
-        column.addView(text("Свайп «назад» — открыть / закрыть", 11, 0xFFB0B0A0));
+        column.addView(text(com.wastelanddroid.util.L.t("Свайп «назад» — открыть / закрыть", "\"Back\" swipe — open / close"), 11, 0xFFB0B0A0));
 
-        heading("ЦВЕТ КНОПОК");
+        heading(com.wastelanddroid.util.L.t("ЦВЕТ КНОПОК", "BUTTON COLOR"));
         LinearLayout colours = new LinearLayout(c);
         for (int col : ACCENTS) {
             View sw = new View(c);
@@ -147,13 +150,13 @@ public final class QuickPanel extends FrameLayout {
         }
         column.addView(colours);
 
-        heading("ПРОЗРАЧНОСТЬ КНОПОК");
+        heading(com.wastelanddroid.util.L.t("ПРОЗРАЧНОСТЬ КНОПОК", "BUTTON OPACITY"));
         column.addView(slider(10, 100, Prefs.get(c).getInt("keys_opacity", 100), "%", v -> {
             Prefs.get(c).edit().putInt("keys_opacity", v).apply();
             host.keysChanged();
         }));
 
-        heading("ЛИМИТ FPS");
+        heading(com.wastelanddroid.util.L.t("ЛИМИТ FPS", "FPS LIMIT"));
         String cur;
         try {
             cur = Prefs.get(c).getString(Prefs.FPS_LOCK, "auto");
@@ -164,7 +167,7 @@ public final class QuickPanel extends FrameLayout {
         for (int i = 0; i < FPS_CHOICES.length; i++) {
             final String choice = FPS_CHOICES[i];
             boolean on = choice.equals(cur);
-            TextView b = text(FPS_LABELS[i], 13, on ? Color.BLACK : accent);
+            TextView b = text(FPS_LABELS()[i], 13, on ? Color.BLACK : accent);
             b.setGravity(Gravity.CENTER);
             b.setBackground(box(accent, on ? accent : 0x00000000));
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, dp(38), 1f);
@@ -178,29 +181,29 @@ public final class QuickPanel extends FrameLayout {
         }
         column.addView(fps);
 
-        heading("ЧУВСТВИТЕЛЬНОСТЬ ОБЗОРА");
+        heading(com.wastelanddroid.util.L.t("ЧУВСТВИТЕЛЬНОСТЬ ОБЗОРА", "LOOK SENSITIVITY"));
         column.addView(slider(30, 300, Prefs.get(c).getInt(FalloutInput.LOOK_SENS, 115), "%", v -> {
             Prefs.get(c).edit().putInt(FalloutInput.LOOK_SENS, v).apply();
             host.keysChanged();
         }));
 
-        heading("КНОПКИ");
-        column.addView(toggle("Умное скрытие в меню", Prefs.get(c).getBoolean("smart_hide", true), on -> {
+        heading(com.wastelanddroid.util.L.t("КНОПКИ", "BUTTONS"));
+        column.addView(toggle(com.wastelanddroid.util.L.t("Умное скрытие в меню", "Smart hiding in menus"), Prefs.get(c).getBoolean("smart_hide", true), on -> {
             Prefs.get(c).edit().putBoolean("smart_hide", on).apply();
             host.keysChanged();
         }));
-        column.addView(toggle("Показывать экранные кнопки", ScreenKeyStore.shown(c), on -> {
+        column.addView(toggle(com.wastelanddroid.util.L.t("Показывать экранные кнопки", "Show the on-screen buttons"), ScreenKeyStore.shown(c), on -> {
             ScreenKeyStore.setShown(c, on);
             host.keysChanged();
         }));
 
         LinearLayout actions = new LinearLayout(c);
         actions.setPadding(0, dp(18), 0, 0);
-        TextView resume = text("ПРОДОЛЖИТЬ", 14, Color.BLACK);
+        TextView resume = text(com.wastelanddroid.util.L.t("ПРОДОЛЖИТЬ", "CONTINUE"), 14, Color.BLACK);
         resume.setGravity(Gravity.CENTER);
         resume.setBackground(box(accent, accent));
         resume.setOnClickListener(v -> hide());
-        TextView exit = text("В ЛАУНЧЕР", 14, accent);
+        TextView exit = text(com.wastelanddroid.util.L.t("В ЛАУНЧЕР", "TO LAUNCHER"), 14, accent);
         exit.setGravity(Gravity.CENTER);
         exit.setBackground(box(accent, 0x00000000));
         exit.setOnClickListener(v -> host.exitGame());
@@ -253,13 +256,13 @@ public final class QuickPanel extends FrameLayout {
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(0, dp(4), 0, dp(4));
         TextView name = text(label, 13, 0xFFE0E0D0);
-        TextView state = text(value ? "ВКЛ" : "ВЫКЛ", 13, value ? Color.BLACK : accent);
+        TextView state = text(value ? com.wastelanddroid.util.L.t("ВКЛ", "ON") : com.wastelanddroid.util.L.t("ВЫКЛ", "OFF"), 13, value ? Color.BLACK : accent);
         state.setGravity(Gravity.CENTER);
         state.setBackground(box(accent, value ? accent : 0x00000000));
         final boolean[] on = {value};
         state.setOnClickListener(v -> {
             on[0] = !on[0];
-            state.setText(on[0] ? "ВКЛ" : "ВЫКЛ");
+            state.setText(on[0] ? com.wastelanddroid.util.L.t("ВКЛ", "ON") : com.wastelanddroid.util.L.t("ВЫКЛ", "OFF"));
             state.setTextColor(on[0] ? Color.BLACK : accent);
             state.setBackground(box(accent, on[0] ? accent : 0x00000000));
             change.on(on[0]);

@@ -42,29 +42,29 @@ public final class GraphicsActivity extends Activity {
         int iDp = Ui.dp(this, 20.0f);
         linearLayoutColumn.setPadding(iDp, Ui.dp(this, 12.0f), iDp, Ui.dp(this, 12.0f));
         LinearLayout linearLayoutRow = Ui.row(this);
-        TextView textViewLabel = Ui.label(this, "НАСТРОЙКИ ГРАФИКИ");
+        TextView textViewLabel = Ui.label(this, com.wastelanddroid.util.L.t("НАСТРОЙКИ ГРАФИКИ", "GRAPHICS SETTINGS"));
         textViewLabel.setTextSize(20.0f);
         textViewLabel.setTypeface(Ui.mono(true));
         linearLayoutRow.addView(textViewLabel, Ui.weight());
-        linearLayoutRow.addView(Ui.ghostButton(this, "Низкие", new View.OnClickListener() { // from class: com.wastelanddroid.game.GraphicsActivity$$ExternalSyntheticLambda8
+        linearLayoutRow.addView(Ui.ghostButton(this, com.wastelanddroid.util.L.t("Низкие", "Low"), new View.OnClickListener() { // from class: com.wastelanddroid.game.GraphicsActivity$$ExternalSyntheticLambda8
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
                 GraphicsActivity.this.lambda$build$0(view);
             }
         }));
-        linearLayoutRow.addView(Ui.ghostButton(this, "Средние", new View.OnClickListener() { // from class: com.wastelanddroid.game.GraphicsActivity$$ExternalSyntheticLambda15
+        linearLayoutRow.addView(Ui.ghostButton(this, com.wastelanddroid.util.L.t("Средние", "Medium"), new View.OnClickListener() { // from class: com.wastelanddroid.game.GraphicsActivity$$ExternalSyntheticLambda15
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
                 GraphicsActivity.this.lambda$build$1(view);
             }
         }));
-        linearLayoutRow.addView(Ui.ghostButton(this, "Высокие", new View.OnClickListener() { // from class: com.wastelanddroid.game.GraphicsActivity$$ExternalSyntheticLambda16
+        linearLayoutRow.addView(Ui.ghostButton(this, com.wastelanddroid.util.L.t("Высокие", "High"), new View.OnClickListener() { // from class: com.wastelanddroid.game.GraphicsActivity$$ExternalSyntheticLambda16
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
                 GraphicsActivity.this.lambda$build$2(view);
             }
         }));
-        linearLayoutRow.addView(Ui.button(this, "Сохранить", new View.OnClickListener() { // from class: com.wastelanddroid.game.GraphicsActivity$$ExternalSyntheticLambda1
+        linearLayoutRow.addView(Ui.button(this, com.wastelanddroid.util.L.t("Сохранить", "Save"), new View.OnClickListener() { // from class: com.wastelanddroid.game.GraphicsActivity$$ExternalSyntheticLambda1
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
                 GraphicsActivity.this.lambda$build$3(view);
@@ -74,40 +74,40 @@ public final class GraphicsActivity extends Activity {
         LinearLayout linearLayoutRow2 = Ui.row(this);
         linearLayoutRow2.setGravity(48);
         LinearLayout linearLayoutColumn2 = Ui.column(this);
-        LinearLayout linearLayoutCard = Ui.card(this, "Текстуры и фильтрация");
-        linearLayoutCard.addView(Ui.slider(this, "Качество текстур (0 — высокое, 2 — низкое)", 0, 2, this.g.textureQuality, new Ui.IntCallback() { // from class: com.wastelanddroid.game.GraphicsActivity$$ExternalSyntheticLambda2
+        LinearLayout linearLayoutCard = Ui.card(this, com.wastelanddroid.util.L.t("Текстуры и фильтрация", "Textures and filtering"));
+        linearLayoutCard.addView(Ui.slider(this, com.wastelanddroid.util.L.t("Качество текстур (0 — высокое, 2 — низкое)", "Texture quality (0 — high, 2 — low)"), 0, 2, this.g.textureQuality, new Ui.IntCallback() { // from class: com.wastelanddroid.game.GraphicsActivity$$ExternalSyntheticLambda2
             @Override // com.wastelanddroid.util.Ui.IntCallback
             public final void on(int i) {
                 GraphicsActivity.this.lambda$build$4(i);
             }
         }));
-        linearLayoutCard.addView(Ui.slider(this, "Анизотропная фильтрация", 1, 16, this.g.anisotropy, new Ui.IntCallback() { // from class: com.wastelanddroid.game.GraphicsActivity$$ExternalSyntheticLambda3
+        linearLayoutCard.addView(Ui.slider(this, com.wastelanddroid.util.L.t("Анизотропная фильтрация", "Anisotropic filtering"), 1, 16, this.g.anisotropy, new Ui.IntCallback() { // from class: com.wastelanddroid.game.GraphicsActivity$$ExternalSyntheticLambda3
             @Override // com.wastelanddroid.util.Ui.IntCallback
             public final void on(int i) {
                 GraphicsActivity.this.lambda$build$5(i);
             }
         }));
-        linearLayoutCard.addView(Ui.slider(this, "Поле зрения (FOV)", 60, 100, this.g.fov, new Ui.IntCallback() { // from class: com.wastelanddroid.game.GraphicsActivity$$ExternalSyntheticLambda4
+        linearLayoutCard.addView(Ui.slider(this, com.wastelanddroid.util.L.t("Поле зрения (FOV)", "Field of view (FOV)"), 60, 100, this.g.fov, new Ui.IntCallback() { // from class: com.wastelanddroid.game.GraphicsActivity$$ExternalSyntheticLambda4
             @Override // com.wastelanddroid.util.Ui.IntCallback
             public final void on(int i) {
                 GraphicsActivity.this.lambda$build$6(i);
             }
         }));
         linearLayoutColumn2.addView(linearLayoutCard);
-        LinearLayout linearLayoutCard2 = Ui.card(this, "Свет и тени");
-        linearLayoutCard2.addView(Ui.slider(this, "Тени (0 — выкл, 3 — высокие)", 0, 3, this.g.shadows, new Ui.IntCallback() { // from class: com.wastelanddroid.game.GraphicsActivity$$ExternalSyntheticLambda5
+        LinearLayout linearLayoutCard2 = Ui.card(this, com.wastelanddroid.util.L.t("Свет и тени", "Light and shadows"));
+        linearLayoutCard2.addView(Ui.slider(this, com.wastelanddroid.util.L.t("Тени (0 — выкл, 3 — высокие)", "Shadows (0 — off, 3 — high)"), 0, 3, this.g.shadows, new Ui.IntCallback() { // from class: com.wastelanddroid.game.GraphicsActivity$$ExternalSyntheticLambda5
             @Override // com.wastelanddroid.util.Ui.IntCallback
             public final void on(int i) {
                 GraphicsActivity.this.lambda$build$7(i);
             }
         }));
-        linearLayoutCard2.addView(check("Тени от деревьев (дорого)", this.g.treeShadows, new BoolCb() { // from class: com.wastelanddroid.game.GraphicsActivity$$ExternalSyntheticLambda6
+        linearLayoutCard2.addView(check(com.wastelanddroid.util.L.t("Тени от деревьев (дорого)", "Tree shadows (expensive)"), this.g.treeShadows, new BoolCb() { // from class: com.wastelanddroid.game.GraphicsActivity$$ExternalSyntheticLambda6
             @Override // com.wastelanddroid.game.GraphicsActivity.BoolCb
             public final void on(boolean z) {
                 GraphicsActivity.this.lambda$build$8(z);
             }
         }));
-        linearLayoutCard2.addView(check("HDR (иначе — Bloom)", this.g.hdr, new BoolCb() { // from class: com.wastelanddroid.game.GraphicsActivity$$ExternalSyntheticLambda7
+        linearLayoutCard2.addView(check(com.wastelanddroid.util.L.t("HDR (иначе — Bloom)", "HDR (otherwise Bloom)"), this.g.hdr, new BoolCb() { // from class: com.wastelanddroid.game.GraphicsActivity$$ExternalSyntheticLambda7
             @Override // com.wastelanddroid.game.GraphicsActivity.BoolCb
             public final void on(boolean z) {
                 GraphicsActivity.this.lambda$build$9(z);
@@ -123,40 +123,40 @@ public final class GraphicsActivity extends Activity {
         linearLayoutRow2.addView(scroll(linearLayoutColumn2), new LinearLayout.LayoutParams(0, -1, 1.0f));
         linearLayoutRow2.addView(new View(this), new LinearLayout.LayoutParams(Ui.dp(this, 14.0f), 1));
         LinearLayout linearLayoutColumn3 = Ui.column(this);
-        LinearLayout linearLayoutCard3 = Ui.card(this, "Дальность");
-        linearLayoutCard3.addView(Ui.slider(this, "Дальность ландшафта и объектов", 1, 10, this.g.viewDistance, new Ui.IntCallback() { // from class: com.wastelanddroid.game.GraphicsActivity$$ExternalSyntheticLambda10
+        LinearLayout linearLayoutCard3 = Ui.card(this, com.wastelanddroid.util.L.t("Дальность", "Distance"));
+        linearLayoutCard3.addView(Ui.slider(this, com.wastelanddroid.util.L.t("Дальность ландшафта и объектов", "Terrain and object distance"), 1, 10, this.g.viewDistance, new Ui.IntCallback() { // from class: com.wastelanddroid.game.GraphicsActivity$$ExternalSyntheticLambda10
             @Override // com.wastelanddroid.util.Ui.IntCallback
             public final void on(int i) {
                 GraphicsActivity.this.lambda$build$11(i);
             }
         }));
-        linearLayoutCard3.addView(Ui.slider(this, "Прорисовка персонажей и предметов", 1, 10, this.g.fade, new Ui.IntCallback() { // from class: com.wastelanddroid.game.GraphicsActivity$$ExternalSyntheticLambda11
+        linearLayoutCard3.addView(Ui.slider(this, com.wastelanddroid.util.L.t("Прорисовка персонажей и предметов", "Character and item draw distance"), 1, 10, this.g.fade, new Ui.IntCallback() { // from class: com.wastelanddroid.game.GraphicsActivity$$ExternalSyntheticLambda11
             @Override // com.wastelanddroid.util.Ui.IntCallback
             public final void on(int i) {
                 GraphicsActivity.this.lambda$build$12(i);
             }
         }));
-        linearLayoutCard3.addView(Ui.slider(this, "Трава (0 — выкл)", 0, 3, this.g.grassDensity, new Ui.IntCallback() { // from class: com.wastelanddroid.game.GraphicsActivity$$ExternalSyntheticLambda12
+        linearLayoutCard3.addView(Ui.slider(this, com.wastelanddroid.util.L.t("Трава (0 — выкл)", "Grass (0 — off)"), 0, 3, this.g.grassDensity, new Ui.IntCallback() { // from class: com.wastelanddroid.game.GraphicsActivity$$ExternalSyntheticLambda12
             @Override // com.wastelanddroid.util.Ui.IntCallback
             public final void on(int i) {
                 GraphicsActivity.this.lambda$build$13(i);
             }
         }));
         linearLayoutColumn3.addView(linearLayoutCard3);
-        LinearLayout linearLayoutCard4 = Ui.card(this, "Эффекты");
-        linearLayoutCard4.addView(check("Отражения в воде (самое дорогое)", this.g.waterReflections, new BoolCb() { // from class: com.wastelanddroid.game.GraphicsActivity$$ExternalSyntheticLambda13
+        LinearLayout linearLayoutCard4 = Ui.card(this, com.wastelanddroid.util.L.t("Эффекты", "Effects"));
+        linearLayoutCard4.addView(check(com.wastelanddroid.util.L.t("Отражения в воде (самое дорогое)", "Water reflections (the most expensive)"), this.g.waterReflections, new BoolCb() { // from class: com.wastelanddroid.game.GraphicsActivity$$ExternalSyntheticLambda13
             @Override // com.wastelanddroid.game.GraphicsActivity.BoolCb
             public final void on(boolean z) {
                 GraphicsActivity.this.lambda$build$14(z);
             }
         }));
-        linearLayoutCard4.addView(check("Следы от пуль и крови (декали)", this.g.decals, new BoolCb() { // from class: com.wastelanddroid.game.GraphicsActivity$$ExternalSyntheticLambda14
+        linearLayoutCard4.addView(check(com.wastelanddroid.util.L.t("Следы от пуль и крови (декали)", "Bullet and blood marks (decals)"), this.g.decals, new BoolCb() { // from class: com.wastelanddroid.game.GraphicsActivity$$ExternalSyntheticLambda14
             @Override // com.wastelanddroid.game.GraphicsActivity.BoolCb
             public final void on(boolean z) {
                 GraphicsActivity.this.lambda$build$15(z);
             }
         }));
-        linearLayoutCard4.addView(Ui.hint(this, "Размер мира (uGridsToLoad) зафиксирован на 5: большие значения вызывают вылеты."));
+        linearLayoutCard4.addView(Ui.hint(this, com.wastelanddroid.util.L.t("Размер мира (uGridsToLoad) зафиксирован на 5: большие значения вызывают вылеты.", "The world size (uGridsToLoad) is fixed at 5: larger values cause crashes.")));
         linearLayoutColumn3.addView(linearLayoutCard4, Ui.matchWrap(this, 10));
         linearLayoutRow2.addView(scroll(linearLayoutColumn3), new LinearLayout.LayoutParams(0, -1, 1.0f));
         LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(-1, 0, 1.0f);
@@ -185,7 +185,7 @@ public final class GraphicsActivity extends Activity {
     /* JADX INFO: Access modifiers changed from: private */
     public /* synthetic */ void lambda$build$3(View view) {
         this.g.save(this);
-        Toast.makeText(this, "Сохранено", 0).show();
+        Toast.makeText(this, com.wastelanddroid.util.L.t("Сохранено", "Saved"), 0).show();
         finish();
     }
 

@@ -63,7 +63,10 @@ public final class SettingsActivity extends Activity {
     private SharedPreferences prefs;
     private LinearLayout rail;
     private int section;
-    private static final String[] SECTIONS = {"Игры", "Графика", "Управление", "Запуск", "Движок", "Оформление", "Логи", "О приложении"};
+    private static String[] SECTIONS() {
+        // The language may change while the class is loaded.
+        return new String[]{com.wastelanddroid.util.L.t("Игры", "Games"), com.wastelanddroid.util.L.t("Графика", "Graphics"), com.wastelanddroid.util.L.t("Управление", "Controls"), com.wastelanddroid.util.L.t("Запуск", "Launch"), com.wastelanddroid.util.L.t("Движок", "Engine"), com.wastelanddroid.util.L.t("Оформление", "Appearance"), com.wastelanddroid.util.L.t("Логи", "Logs"), com.wastelanddroid.util.L.t("О приложении", "About")};
+    }
     private static final int[] ICONS = {R.drawable.ic_play, R.drawable.ic_display, R.drawable.ic_touch, R.drawable.ic_lock, R.drawable.ic_settings, R.drawable.ic_image, R.drawable.ic_upload, R.drawable.ic_info};
 
     public static File coverFile(Context context, GameDef gameDef) {
@@ -74,6 +77,7 @@ public final class SettingsActivity extends Activity {
     protected void onCreate(Bundle bundle) {
         try {
         super.onCreate(bundle);
+        com.wastelanddroid.util.L.init(this);
         Ui.immersive(this);
         this.prefs = Prefs.get(this);
         String stringExtra = getIntent().getStringExtra("game");
@@ -119,12 +123,12 @@ public final class SettingsActivity extends Activity {
                 SettingsActivity.this.lambda$build$0(view);
             }
         });
-        imageView.setContentDescription("Назад");
+        imageView.setContentDescription(com.wastelanddroid.util.L.t("Назад", "Back"));
         Anim.pressable(imageView);
         int iDp2 = Ui.dp(this, 38.0f);
         linearLayoutRow2.addView(imageView, new LinearLayout.LayoutParams(iDp2, iDp2));
         TextView textView = new TextView(this);
-        textView.setText("НАСТРОЙКИ");
+        textView.setText(com.wastelanddroid.util.L.t("НАСТРОЙКИ", "SETTINGS"));
         textView.setTextColor(Ui.FG);
         textView.setTypeface(Ui.mono(true));
         textView.setTextSize(19.0f);
@@ -168,7 +172,7 @@ public final class SettingsActivity extends Activity {
     private void renderRail() {
         Drawable rippleDrawable;
         this.rail.removeAllViews();
-        String[] strArr = SECTIONS;
+        String[] strArr = SECTIONS();
         for (int i0 = 0; i0 < strArr.length; i0++) {
             final int i = i0;
             boolean z = i == this.section;
@@ -217,7 +221,7 @@ public final class SettingsActivity extends Activity {
     private void renderSection(boolean z) throws IOException {
         this.content.removeAllViews();
         TextView textView = new TextView(this);
-        textView.setText(SECTIONS[this.section].toUpperCase());
+        textView.setText(SECTIONS()[this.section].toUpperCase());
         textView.setTextColor(Ui.AMBER);
         textView.setTypeface(Ui.mono(true));
         textView.setTextSize(13.0f);
@@ -442,14 +446,14 @@ public final class SettingsActivity extends Activity {
         }
         this.content.addView(linearLayoutRow);
         String strGameDir = this.game.gameDir(this);
-        LinearLayout linearLayoutGroup = group("Файлы игры");
+        LinearLayout linearLayoutGroup = group(com.wastelanddroid.util.L.t("Файлы игры", "Game files"));
         if (strGameDir == null) {
-            info(linearLayoutGroup, R.drawable.ic_info, "Папка не выбрана. Укажите папку, где лежат " + this.game.exe + " и Data.", Ui.TEXT_DIM);
+            info(linearLayoutGroup, R.drawable.ic_info, com.wastelanddroid.util.L.t("Папка не выбрана. Укажите папку, где лежат ", "No folder chosen. Choose the folder that holds") + this.game.exe + com.wastelanddroid.util.L.t(" и Data.", " and Data."), Ui.TEXT_DIM);
         } else {
             GameFiles.Report reportValidate = GameFiles.validate(this.game, new File(strGameDir));
             info(linearLayoutGroup, R.drawable.ic_folder, strGameDir, Ui.TEXT);
             if (reportValidate.ok()) {
-                info(linearLayoutGroup, R.drawable.ic_check, "Файлы в порядке" + (reportValidate.dlcs.isEmpty() ? "" : " | DLC: " + String.join(", ", reportValidate.dlcs)), Ui.FG);
+                info(linearLayoutGroup, R.drawable.ic_check, com.wastelanddroid.util.L.t("Файлы в порядке", "Files OK") + (reportValidate.dlcs.isEmpty() ? "" : " | DLC: " + String.join(", ", reportValidate.dlcs)), Ui.FG);
             }
             Iterator<String> it = reportValidate.errors.iterator();
             while (it.hasNext()) {
@@ -460,34 +464,34 @@ public final class SettingsActivity extends Activity {
                 info(linearLayoutGroup, R.drawable.ic_warning, it2.next(), Ui.AMBER);
             }
         }
-        action(linearLayoutGroup, R.drawable.ic_folder, strGameDir == null ? "Выбрать папку игры" : "Сменить папку игры", null, new View.OnClickListener() { // from class: com.wastelanddroid.SettingsActivity$$ExternalSyntheticLambda3
+        action(linearLayoutGroup, R.drawable.ic_folder, strGameDir == null ? com.wastelanddroid.util.L.t("Выбрать папку игры", "Choose the game folder") : com.wastelanddroid.util.L.t("Сменить папку игры", "Change the game folder"), null, new View.OnClickListener() { // from class: com.wastelanddroid.SettingsActivity$$ExternalSyntheticLambda3
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
                 SettingsActivity.this.lambda$games$5(view);
             }
         });
-        LinearLayout linearLayoutGroup2 = group("Контент");
-        action(linearLayoutGroup2, R.drawable.ic_mods, "Менеджер модов", "Порядок загрузки плагинов, включение и выключение", new View.OnClickListener() { // from class: com.wastelanddroid.SettingsActivity$$ExternalSyntheticLambda4
+        LinearLayout linearLayoutGroup2 = group(com.wastelanddroid.util.L.t("Контент", "Content"));
+        action(linearLayoutGroup2, R.drawable.ic_mods, com.wastelanddroid.util.L.t("Менеджер модов", "Mod manager"), com.wastelanddroid.util.L.t("Порядок загрузки плагинов, включение и выключение", "Plugin load order, turning them on and off"), new View.OnClickListener() { // from class: com.wastelanddroid.SettingsActivity$$ExternalSyntheticLambda4
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
                 SettingsActivity.this.lambda$games$6(view);
             }
         });
-        action(linearLayoutGroup2, R.drawable.ic_save, "Сохранения", "Импорт с ПК, экспорт и резервные копии", new View.OnClickListener() { // from class: com.wastelanddroid.SettingsActivity$$ExternalSyntheticLambda5
+        action(linearLayoutGroup2, R.drawable.ic_save, com.wastelanddroid.util.L.t("Сохранения", "Saves"), com.wastelanddroid.util.L.t("Импорт с ПК, экспорт и резервные копии", "Import from the PC, export and backups"), new View.OnClickListener() { // from class: com.wastelanddroid.SettingsActivity$$ExternalSyntheticLambda5
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
                 SettingsActivity.this.lambda$games$7(view);
             }
         });
-        LinearLayout linearLayoutGroup3 = group("Обложка на главном экране");
-        action(linearLayoutGroup3, R.drawable.ic_image, "Выбрать свою обложку", "Любая картинка из галереи", new View.OnClickListener() { // from class: com.wastelanddroid.SettingsActivity$$ExternalSyntheticLambda6
+        LinearLayout linearLayoutGroup3 = group(com.wastelanddroid.util.L.t("Обложка на главном экране", "Cover on the home screen"));
+        action(linearLayoutGroup3, R.drawable.ic_image, com.wastelanddroid.util.L.t("Выбрать свою обложку", "Choose your own cover"), com.wastelanddroid.util.L.t("Любая картинка из галереи", "Any picture from the gallery"), new View.OnClickListener() { // from class: com.wastelanddroid.SettingsActivity$$ExternalSyntheticLambda6
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
                 SettingsActivity.this.lambda$games$8(view);
             }
         });
         if (coverFile(this, this.game).exists()) {
-            action(linearLayoutGroup3, R.drawable.ic_restore, "Вернуть стандартную обложку", null, new View.OnClickListener() { // from class: com.wastelanddroid.SettingsActivity$$ExternalSyntheticLambda7
+            action(linearLayoutGroup3, R.drawable.ic_restore, com.wastelanddroid.util.L.t("Вернуть стандартную обложку", "Restore the default cover"), null, new View.OnClickListener() { // from class: com.wastelanddroid.SettingsActivity$$ExternalSyntheticLambda7
                 @Override // android.view.View.OnClickListener
                 public final void onClick(View view) {
         try {
@@ -500,7 +504,7 @@ public final class SettingsActivity extends Activity {
     }
             });
         }
-        action(group("Если игра не запускается"), R.drawable.ic_restore, "Пересоздать префикс Wine", "Сохранения сначала копируются в резервную папку", new View.OnClickListener() { // from class: com.wastelanddroid.SettingsActivity$$ExternalSyntheticLambda8
+        action(group(com.wastelanddroid.util.L.t("Если игра не запускается", "If the game does not start")), R.drawable.ic_restore, com.wastelanddroid.util.L.t("Пересоздать префикс Wine", "Recreate the Wine prefix"), com.wastelanddroid.util.L.t("Сохранения сначала копируются в резервную папку", "Saves are copied to a backup folder first"), new View.OnClickListener() { // from class: com.wastelanddroid.SettingsActivity$$ExternalSyntheticLambda8
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
                 SettingsActivity.this.lambda$games$10(view);
@@ -522,7 +526,7 @@ public final class SettingsActivity extends Activity {
     /* JADX INFO: Access modifiers changed from: private */
     public /* synthetic */ void lambda$games$6(View view) {
         if (this.game.gameDir(this) == null) {
-            Toast.makeText(this, "Сначала выберите папку игры", 0).show();
+            Toast.makeText(this, com.wastelanddroid.util.L.t("Сначала выберите папку игры", "Choose the game folder first"), 0).show();
         } else {
             open(new Intent(this, (Class<?>) ModManagerActivity.class).putExtra("game", this.game.id));
         }
@@ -554,9 +558,9 @@ public final class SettingsActivity extends Activity {
 
     private void graphics() {
         LinearLayout linearLayoutGroup = group(null);
-        choice(linearLayoutGroup, "Качество", new String[]{"Авто — " + qualityName(DeviceProfile.autoQuality(this)), "Низкое | 720p", "Среднее | 900p", "Высокое | 1080p"}, new String[]{"auto", "low", "medium", "high"}, Prefs.QUALITY, "auto");
+        choice(linearLayoutGroup, com.wastelanddroid.util.L.t("Качество", "Quality"), new String[]{com.wastelanddroid.util.L.t("Авто — ", "Auto —") + qualityName(DeviceProfile.autoQuality(this)), com.wastelanddroid.util.L.t("Низкое | 720p", "Low | 720p"), com.wastelanddroid.util.L.t("Среднее | 900p", "Medium | 900p"), com.wastelanddroid.util.L.t("Высокое | 1080p", "High | 1080p")}, new String[]{"auto", "low", "medium", "high"}, Prefs.QUALITY, "auto");
         separator(linearLayoutGroup);
-        View viewSlider = Ui.slider(this, "Масштаб разрешения, %", 50, 100, this.prefs.getInt(Prefs.RES_SCALE, 100), new Ui.IntCallback() { // from class: com.wastelanddroid.SettingsActivity$$ExternalSyntheticLambda9
+        View viewSlider = Ui.slider(this, com.wastelanddroid.util.L.t("Масштаб разрешения, %", "Resolution scale, %"), 50, 100, this.prefs.getInt(Prefs.RES_SCALE, 100), new Ui.IntCallback() { // from class: com.wastelanddroid.SettingsActivity$$ExternalSyntheticLambda9
             @Override // com.wastelanddroid.util.Ui.IntCallback
             public final void on(int i) {
                 SettingsActivity.this.lambda$graphics$11(i);
@@ -564,10 +568,10 @@ public final class SettingsActivity extends Activity {
         });
         viewSlider.setPadding(0, Ui.dp(this, 8.0f), 0, Ui.dp(this, 8.0f));
         linearLayoutGroup.addView(viewSlider);
-        toggle(linearLayoutGroup, "На весь экран", "Растягивать картинку под экран телефона, без чёрных полос по бокам", "stretch_screen", true, null);
-        toggle(linearLayoutGroup, "Счётчик FPS", "Показывает частоту кадров поверх игры", Prefs.SHOW_HUD, false, null);
-        info(linearLayoutGroup, R.drawable.ic_lock, "Ограничение 60 FPS включено всегда: выше 60 ломается физика движка.", Ui.TEXT_DIM);
-        action(group(null), R.drawable.ic_display, "Тонкая настройка графики", "Тени, дальность прорисовки, трава, вода", new View.OnClickListener() { // from class: com.wastelanddroid.SettingsActivity$$ExternalSyntheticLambda10
+        toggle(linearLayoutGroup, com.wastelanddroid.util.L.t("На весь экран", "Fill the screen"), com.wastelanddroid.util.L.t("Растягивать картинку под экран телефона, без чёрных полос по бокам", "Stretch the picture to the phone screen, without black bars on the sides"), "stretch_screen", true, null);
+        toggle(linearLayoutGroup, com.wastelanddroid.util.L.t("Счётчик FPS", "FPS counter"), com.wastelanddroid.util.L.t("Показывает частоту кадров поверх игры", "Shows the frame rate over the game"), Prefs.SHOW_HUD, false, null);
+        info(linearLayoutGroup, R.drawable.ic_lock, com.wastelanddroid.util.L.t("Ограничение 60 FPS включено всегда: выше 60 ломается физика движка.", "The 60 FPS limit is always on: above 60 the engine's physics breaks."), Ui.TEXT_DIM);
+        action(group(null), R.drawable.ic_display, com.wastelanddroid.util.L.t("Тонкая настройка графики", "Fine-tuning the graphics"), com.wastelanddroid.util.L.t("Тени, дальность прорисовки, трава, вода", "Shadows, draw distance, grass, water"), new View.OnClickListener() { // from class: com.wastelanddroid.SettingsActivity$$ExternalSyntheticLambda10
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
                 SettingsActivity.this.lambda$graphics$12(view);
@@ -587,16 +591,16 @@ public final class SettingsActivity extends Activity {
 
     private void controls() {
         LinearLayout linearLayoutGroup = group(null);
-        choice(linearLayoutGroup, "Экранные кнопки", new String[]{"Авто — скрывать при геймпаде", "Всегда показывать", "Выключены"}, new String[]{"auto", "on", "off"}, Prefs.OVERLAY_MODE, "auto");
-        action(linearLayoutGroup, R.drawable.ic_touch, "Редактор экранных кнопок", "Размер, прозрачность, форма, расположение и действия", new View.OnClickListener() { // from class: com.wastelanddroid.SettingsActivity$$ExternalSyntheticLambda26
+        choice(linearLayoutGroup, com.wastelanddroid.util.L.t("Экранные кнопки", "On-screen buttons"), new String[]{com.wastelanddroid.util.L.t("Авто — скрывать при геймпаде", "Auto — hide with a gamepad"), com.wastelanddroid.util.L.t("Всегда показывать", "Always show"), com.wastelanddroid.util.L.t("Выключены", "Off")}, new String[]{"auto", "on", "off"}, Prefs.OVERLAY_MODE, "auto");
+        action(linearLayoutGroup, R.drawable.ic_touch, com.wastelanddroid.util.L.t("Редактор экранных кнопок", "On-screen button editor"), com.wastelanddroid.util.L.t("Размер, прозрачность, форма, расположение и действия", "Size, opacity, shape, position and actions"), new View.OnClickListener() { // from class: com.wastelanddroid.SettingsActivity$$ExternalSyntheticLambda26
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
                 SettingsActivity.this.lambda$controls$13(view);
             }
         });
-        toggle(linearLayoutGroup, "Удерживать мышь в игре", "Нужно играм, которые прячут курсор и читают мышь напрямую. Выключайте, только если мышь ведёт себя странно", FalloutInput.GRAB_CURSOR, true, null);
-        info(linearLayoutGroup, R.drawable.ic_gamepad, "Геймпад по Bluetooth или USB игра видит как Xbox 360 — он работает сразу.", Ui.TEXT_DIM);
-        info(linearLayoutGroup, R.drawable.ic_info, "Обзор мышью — свайп по правой половине экрана. Чувствительность настраивается в редакторе.", Ui.TEXT_DIM);
+        toggle(linearLayoutGroup, com.wastelanddroid.util.L.t("Удерживать мышь в игре", "Keep the mouse in the game"), com.wastelanddroid.util.L.t("Нужно играм, которые прячут курсор и читают мышь напрямую. Выключайте, только если мышь ведёт себя странно", "Needed by games that hide the cursor and read the mouse directly. Turn off only if the mouse behaves strangely"), FalloutInput.GRAB_CURSOR, true, null);
+        info(linearLayoutGroup, R.drawable.ic_gamepad, com.wastelanddroid.util.L.t("Геймпад по Bluetooth или USB игра видит как Xbox 360 — он работает сразу.", "The game sees a Bluetooth or USB gamepad as an Xbox 360 controller — it works right away."), Ui.TEXT_DIM);
+        info(linearLayoutGroup, R.drawable.ic_info, com.wastelanddroid.util.L.t("Обзор мышью — свайп по правой половине экрана. Чувствительность настраивается в редакторе.", "Mouse look — swipe on the right half of the screen. The sensitivity is set in the editor."), Ui.TEXT_DIM);
     }
 
     /* JADX INFO: Access modifiers changed from: private */
@@ -605,21 +609,21 @@ public final class SettingsActivity extends Activity {
     }
 
     private void launch() {
-        LinearLayout linearLayoutGroup = group("Запуск");
-        toggle(linearLayoutGroup, "Сразу запускать последнюю игру", "После заставки, если всё готово", "autostart", false, null);
-        toggle(linearLayoutGroup, "Пропуск вступительных роликов", null, Prefs.SKIP_INTRO, true, null);
-        toggle(linearLayoutGroup, "Режим геймпада в игре", "Включайте только с физическим геймпадом: в этом режиме Fallout прячет курсор и не слушает мышь", Prefs.GAMEPAD, false, null);
-        LinearLayout linearLayoutGroup2 = group("Стабильность");
-        toggle(linearLayoutGroup2, "Автосохранения", "При переходах, ожидании и отдыхе", Prefs.AUTOSAVE, true, null);
-        toggle(linearLayoutGroup2, "Только производительные ядра CPU", null, Prefs.PIN_BIG_CORES, true, null);
+        LinearLayout linearLayoutGroup = group(com.wastelanddroid.util.L.t("Запуск", "Launch"));
+        toggle(linearLayoutGroup, com.wastelanddroid.util.L.t("Сразу запускать последнюю игру", "Start the last game right away"), com.wastelanddroid.util.L.t("После заставки, если всё готово", "After the splash screen, if everything is ready"), "autostart", false, null);
+        toggle(linearLayoutGroup, com.wastelanddroid.util.L.t("Пропуск вступительных роликов", "Skip the intro videos"), null, Prefs.SKIP_INTRO, true, null);
+        toggle(linearLayoutGroup, com.wastelanddroid.util.L.t("Режим геймпада в игре", "Gamepad mode in the game"), com.wastelanddroid.util.L.t("Включайте только с физическим геймпадом: в этом режиме Fallout прячет курсор и не слушает мышь", "Turn on only with a physical gamepad: in this mode Fallout hides the cursor and ignores the mouse"), Prefs.GAMEPAD, false, null);
+        LinearLayout linearLayoutGroup2 = group(com.wastelanddroid.util.L.t("Стабильность", "Stability"));
+        toggle(linearLayoutGroup2, com.wastelanddroid.util.L.t("Автосохранения", "Autosaves"), com.wastelanddroid.util.L.t("При переходах, ожидании и отдыхе", "On transitions, waiting and resting"), Prefs.AUTOSAVE, true, null);
+        toggle(linearLayoutGroup2, com.wastelanddroid.util.L.t("Только производительные ядра CPU", "Performance CPU cores only"), null, Prefs.PIN_BIG_CORES, true, null);
     }
 
     private void engine() {
-        LinearLayout linearLayoutGroup = group("Нативный движок");
-        info(linearLayoutGroup, R.drawable.ic_check, "Fallout Droid Engine (Rust, Vulkan/GLES) — встроен в приложение, ничего скачивать не нужно", Ui.FG);
-        info(linearLayoutGroup, R.drawable.ic_info, "Без Proton, Wine и эмуляции x86: игра читает ESM/BSA напрямую", Ui.TEXT_DIM);
-        info(linearLayoutGroup, R.drawable.ic_warning, "Сохранения движка (.nvfsave) несовместимы с .fos оригинальной игры", Ui.AMBER);
-        action(linearLayoutGroup, R.drawable.ic_download, "Мастер подготовки", "Разрешения, батарея, папки игр", new View.OnClickListener() {
+        LinearLayout linearLayoutGroup = group(com.wastelanddroid.util.L.t("Нативный движок", "Native engine"));
+        info(linearLayoutGroup, R.drawable.ic_check, com.wastelanddroid.util.L.t("Fallout Droid Engine (Rust, Vulkan/GLES) — встроен в приложение, ничего скачивать не нужно", "Fallout Droid Engine (Rust, Vulkan/GLES) — built into the app, nothing to download"), Ui.FG);
+        info(linearLayoutGroup, R.drawable.ic_info, com.wastelanddroid.util.L.t("Без Proton, Wine и эмуляции x86: игра читает ESM/BSA напрямую", "No Proton, Wine or x86 emulation: the game reads ESM/BSA directly"), Ui.TEXT_DIM);
+        info(linearLayoutGroup, R.drawable.ic_warning, com.wastelanddroid.util.L.t("Сохранения движка (.nvfsave) несовместимы с .fos оригинальной игры", "The engine's saves (.nvfsave) are not compatible with the original game's .fos"), Ui.AMBER);
+        action(linearLayoutGroup, R.drawable.ic_download, com.wastelanddroid.util.L.t("Мастер подготовки", "Setup wizard"), com.wastelanddroid.util.L.t("Разрешения, батарея, папки игр", "Permissions, battery, game folders"), new View.OnClickListener() {
             @Override
             public final void onClick(View view) {
                 SettingsActivity.this.lambda$engine$15(view);
@@ -633,7 +637,31 @@ public final class SettingsActivity extends Activity {
     }
 
     private void look() {
-        LinearLayout linearLayoutGroup = group("Акцентный цвет");
+        // The app's language: the launcher, these screens and the engine's menus.
+        LinearLayout langGroup = group(com.wastelanddroid.util.L.t("Язык / Language", "Language / Язык"));
+        LinearLayout langRow = Ui.row(this);
+        langRow.setPadding(0, Ui.dp(this, 10.0f), 0, Ui.dp(this, 10.0f));
+        String[][] langs = {{"ru", "Русский"}, {"en", "English"}};
+        for (String[] l : langs) {
+            final String code = l[0];
+            boolean on = code.equals(com.wastelanddroid.util.L.lang());
+            TextView chip = Ui.label(this, l[1]);
+            chip.setGravity(17);
+            chip.setTextColor(on ? Ui.FG : Ui.TEXT_DIM);
+            chip.setBackground(Ui.rounded(on ? Ui.CARD : 0, on ? Ui.FG : Ui.LINE, 10.0f, this));
+            chip.setPadding(Ui.dp(this, 10.0f), Ui.dp(this, 12.0f), Ui.dp(this, 10.0f), Ui.dp(this, 12.0f));
+            chip.setOnClickListener(v -> {
+                if (code.equals(com.wastelanddroid.util.L.lang())) return;
+                com.wastelanddroid.util.L.set(this, code);
+                recreate();
+            });
+            Anim.pressable(chip);
+            LinearLayout.LayoutParams lp = Ui.weight();
+            lp.rightMargin = Ui.dp(this, 8.0f);
+            langRow.addView(chip, lp);
+        }
+        langGroup.addView(langRow);
+        LinearLayout linearLayoutGroup = group(com.wastelanddroid.util.L.t("Акцентный цвет", "Accent color"));
         LinearLayout linearLayoutRow = Ui.row(this);
         linearLayoutRow.setPadding(0, Ui.dp(this, 12.0f), 0, Ui.dp(this, 12.0f));
         String strAccent = Ui.accent(this);
@@ -650,7 +678,7 @@ public final class SettingsActivity extends Activity {
             view.setBackground(gradientDrawable);
             int iDp = Ui.dp(this, 44.0f);
             linearLayoutColumn.addView(view, new LinearLayout.LayoutParams(iDp, iDp));
-            TextView textViewLabel = Ui.label(this, Ui.ACCENT_NAMES[i]);
+            TextView textViewLabel = Ui.label(this, Ui.ACCENT_NAMES()[i]);
             textViewLabel.setTextColor(zEquals ? Ui.ACCENT_COLORS[i] : Ui.TEXT_DIM);
             textViewLabel.setGravity(17);
             linearLayoutColumn.addView(textViewLabel);
@@ -664,15 +692,15 @@ public final class SettingsActivity extends Activity {
             linearLayoutRow.addView(linearLayoutColumn, Ui.weight());
         }
         linearLayoutGroup.addView(linearLayoutRow);
-        info(linearLayoutGroup, R.drawable.ic_info, "Меняет цвет всего интерфейса и экранных кнопок.", Ui.TEXT_DIM);
-        LinearLayout linearLayoutGroup2 = group("Заставка");
-        action(linearLayoutGroup2, R.drawable.ic_image, "Свой фон заставки и меню", null, new View.OnClickListener() { // from class: com.wastelanddroid.SettingsActivity$$ExternalSyntheticLambda11
+        info(linearLayoutGroup, R.drawable.ic_info, com.wastelanddroid.util.L.t("Меняет цвет всего интерфейса и экранных кнопок.", "Changes the color of the whole interface and the on-screen buttons."), Ui.TEXT_DIM);
+        LinearLayout linearLayoutGroup2 = group(com.wastelanddroid.util.L.t("Заставка", "Splash screen"));
+        action(linearLayoutGroup2, R.drawable.ic_image, com.wastelanddroid.util.L.t("Свой фон заставки и меню", "Your own splash and menu background"), null, new View.OnClickListener() { // from class: com.wastelanddroid.SettingsActivity$$ExternalSyntheticLambda11
             @Override // android.view.View.OnClickListener
             public final void onClick(View view2) {
                 SettingsActivity.this.lambda$look$18(view2);
             }
         });
-        action(linearLayoutGroup2, R.drawable.ic_restore, "Стандартный фон", null, new View.OnClickListener() { // from class: com.wastelanddroid.SettingsActivity$$ExternalSyntheticLambda20
+        action(linearLayoutGroup2, R.drawable.ic_restore, com.wastelanddroid.util.L.t("Стандартный фон", "Standard background"), null, new View.OnClickListener() { // from class: com.wastelanddroid.SettingsActivity$$ExternalSyntheticLambda20
             @Override // android.view.View.OnClickListener
             public final void onClick(View view2) {
                 SettingsActivity.this.lambda$look$19(view2);
@@ -696,7 +724,7 @@ public final class SettingsActivity extends Activity {
     /* JADX INFO: Access modifiers changed from: private */
     public /* synthetic */ void lambda$look$19(View view) {
         WastelandBackdrop.customFile(this).delete();
-        Toast.makeText(this, "Стандартный фон заставки", 0).show();
+        Toast.makeText(this, com.wastelanddroid.util.L.t("Стандартный фон заставки", "Standard splash background"), 0).show();
     }
 
     private void setAccent(String str) {
@@ -711,20 +739,20 @@ public final class SettingsActivity extends Activity {
 
     private void logs() {
         LinearLayout linearLayoutGroup = group(null);
-        toggle(linearLayoutGroup, "Подробные логи игры", "Proton, Wine и DXVK пишут подробности — нужно для отчётов об ошибках", Prefs.GAME_LOGS, true, new Ui.IntCallback() { // from class: com.wastelanddroid.SettingsActivity$$ExternalSyntheticLambda21
+        toggle(linearLayoutGroup, com.wastelanddroid.util.L.t("Подробные логи игры", "Detailed game logs"), com.wastelanddroid.util.L.t("Proton, Wine и DXVK пишут подробности — нужно для отчётов об ошибках", "Proton, Wine and DXVK write details — needed for bug reports"), Prefs.GAME_LOGS, true, new Ui.IntCallback() { // from class: com.wastelanddroid.SettingsActivity$$ExternalSyntheticLambda21
             @Override // com.wastelanddroid.util.Ui.IntCallback
             public final void on(int i) {
                 SettingsActivity.this.lambda$logs$20(i);
             }
         });
-        toggle(linearLayoutGroup, "Отладка ввода", "Строка поверх игры: доходят ли касания и что уходит игре", FalloutInput.DEBUG, false, null);
-        action(linearLayoutGroup, R.drawable.ic_upload, "Отправить логи последнего запуска", "Архив с логами — в Telegram или куда удобно", new View.OnClickListener() { // from class: com.wastelanddroid.SettingsActivity$$ExternalSyntheticLambda22
+        toggle(linearLayoutGroup, com.wastelanddroid.util.L.t("Отладка ввода", "Input debugging"), com.wastelanddroid.util.L.t("Строка поверх игры: доходят ли касания и что уходит игре", "A line over the game: whether the touches arrive and what goes to the game"), FalloutInput.DEBUG, false, null);
+        action(linearLayoutGroup, R.drawable.ic_upload, com.wastelanddroid.util.L.t("Отправить логи последнего запуска", "Send the logs of the last start"), com.wastelanddroid.util.L.t("Архив с логами — в Telegram или куда удобно", "An archive with the logs — to Telegram or wherever you like"), new View.OnClickListener() { // from class: com.wastelanddroid.SettingsActivity$$ExternalSyntheticLambda22
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
                 SettingsActivity.this.lambda$logs$21(view);
             }
         });
-        action(linearLayoutGroup, R.drawable.ic_warning, "Отчёт о вылетах приложения", null, new View.OnClickListener() { // from class: com.wastelanddroid.SettingsActivity$$ExternalSyntheticLambda23
+        action(linearLayoutGroup, R.drawable.ic_warning, com.wastelanddroid.util.L.t("Отчёт о вылетах приложения", "App crash report"), null, new View.OnClickListener() { // from class: com.wastelanddroid.SettingsActivity$$ExternalSyntheticLambda23
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
                 SettingsActivity.this.lambda$logs$22(view);
@@ -746,14 +774,14 @@ public final class SettingsActivity extends Activity {
     public /* synthetic */ void lambda$logs$22(View view) {
         String strTakeUnseen = CrashLog.takeUnseen(this);
         if (strTakeUnseen == null) {
-            Toast.makeText(this, "Новых вылетов нет", 0).show();
+            Toast.makeText(this, com.wastelanddroid.util.L.t("Новых вылетов нет", "No new crashes"), 0).show();
         } else {
-            startActivity(Intent.createChooser(new Intent("android.intent.action.SEND").setType("text/plain").putExtra("android.intent.extra.SUBJECT", "Fallout Droid: отчёт о вылете").putExtra("android.intent.extra.TEXT", strTakeUnseen), "Отправить отчёт"));
+            startActivity(Intent.createChooser(new Intent("android.intent.action.SEND").setType("text/plain").putExtra("android.intent.extra.SUBJECT", com.wastelanddroid.util.L.t("Fallout Droid: отчёт о вылете", "Fallout Droid: crash report")).putExtra("android.intent.extra.TEXT", strTakeUnseen), com.wastelanddroid.util.L.t("Отправить отчёт", "Send a report")));
         }
     }
 
     public static void shareLastLogs(final Activity activity) {
-        Toast.makeText(activity, "Собираю логи...", 0).show();
+        Toast.makeText(activity, com.wastelanddroid.util.L.t("Собираю логи...", "Collecting the logs..."), 0).show();
         new Thread(new Runnable() { // from class: com.wastelanddroid.SettingsActivity$$ExternalSyntheticLambda25
             @Override // java.lang.Runnable
             public final void run() {
@@ -774,9 +802,9 @@ public final class SettingsActivity extends Activity {
 
     static /* synthetic */ void lambda$shareLastLogs$23(File file, Activity activity) {
         if (file == null) {
-            Toast.makeText(activity, "Логов пока нет — сначала запустите игру", 1).show();
+            Toast.makeText(activity, com.wastelanddroid.util.L.t("Логов пока нет — сначала запустите игру", "No logs yet — start the game first"), 1).show();
         } else {
-            activity.startActivity(Intent.createChooser(FalloutEngine.shareLogsIntent(activity, file), "Отправить логи"));
+            activity.startActivity(Intent.createChooser(FalloutEngine.shareLogsIntent(activity, file), com.wastelanddroid.util.L.t("Отправить логи", "Send the logs")));
         }
     }
 
@@ -789,13 +817,13 @@ public final class SettingsActivity extends Activity {
             str = "?";
         }
         info(linearLayoutGroup, R.drawable.ic_radiation, "Fallout Droid " + str + " | by Rommy", Ui.FG);
-        action(linearLayoutGroup, R.drawable.ic_telegram, "Telegram-канал @rommy_apps", "Новости, обновления и помощь", new View.OnClickListener() { // from class: com.wastelanddroid.SettingsActivity$$ExternalSyntheticLambda13
+        action(linearLayoutGroup, R.drawable.ic_telegram, com.wastelanddroid.util.L.t("Telegram-канал @rommy_apps", "Telegram channel @rommy_apps"), com.wastelanddroid.util.L.t("Новости, обновления и помощь", "News, updates and help"), new View.OnClickListener() { // from class: com.wastelanddroid.SettingsActivity$$ExternalSyntheticLambda13
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
                 SettingsActivity.this.lambda$about$25(view);
             }
         });
-        action(linearLayoutGroup, R.drawable.ic_info, "Лицензии открытого ПО", null, new View.OnClickListener() { // from class: com.wastelanddroid.SettingsActivity$$ExternalSyntheticLambda14
+        action(linearLayoutGroup, R.drawable.ic_info, com.wastelanddroid.util.L.t("Лицензии открытого ПО", "Open source licenses"), null, new View.OnClickListener() { // from class: com.wastelanddroid.SettingsActivity$$ExternalSyntheticLambda14
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
                 SettingsActivity.this.lambda$about$26(view);
@@ -810,11 +838,11 @@ public final class SettingsActivity extends Activity {
 
     /* JADX INFO: Access modifiers changed from: private */
     public /* synthetic */ void lambda$about$26(View view) {
-        new AlertDialog.Builder(this).setTitle("Лицензии").setMessage("Fallout Droid распространяется под лицензией GPL-3.0.\n\nИгровой движок — NVForever (GPL-3.0-or-later), github.com/LootJunkieAzza/NVForever, с изменениями для Android (исходники: nvport/ в репозитории Fallout Droid). Текст лицензии — assets/licenses.\n\nИконки: Game Icon Pack (CC0). Шрифт: Fallout Regular, Ash Fargouh.\n\nFallout является товарным знаком Bethesda Softworks. Проект не связан с Bethesda.").setPositiveButton("OK", (DialogInterface.OnClickListener) null).show();
+        new AlertDialog.Builder(this).setTitle(com.wastelanddroid.util.L.t("Лицензии", "Licenses")).setMessage(com.wastelanddroid.util.L.t("Fallout Droid распространяется под лицензией GPL-3.0.\n\nИгровой движок — NVForever (GPL-3.0-or-later), github.com/LootJunkieAzza/NVForever, с изменениями для Android (исходники: nvport/ в репозитории Fallout Droid). Текст лицензии — assets/licenses.\n\nИконки: Game Icon Pack (CC0). Шрифт: Fallout Regular, Ash Fargouh.\n\nFallout является товарным знаком Bethesda Softworks. Проект не связан с Bethesda.", "Fallout Droid is distributed under the GPL-3.0 license.\n\nThe game engine is NVForever (GPL-3.0-or-later), github.com/LootJunkieAzza/NVForever, with changes for Android (sources: nvport/ in the Fallout Droid repository). The license text is in assets/licenses.\n\nIcons: Game Icon Pack (CC0). Font: Fallout Regular, Ash Fargouh.\n\nFallout is a trademark of Bethesda Softworks. The project is not affiliated with Bethesda.")).setPositiveButton("OK", (DialogInterface.OnClickListener) null).show();
     }
 
     private void resetPrefix() {
-        new AlertDialog.Builder(this).setTitle("Сбросить настройки движка?").setMessage("Настройки движка для " + this.game.title + " (графика, управление, кэш шейдеров) будут созданы заново. Сохранения не удаляются.").setPositiveButton("Сбросить", new DialogInterface.OnClickListener() {
+        new AlertDialog.Builder(this).setTitle(com.wastelanddroid.util.L.t("Сбросить настройки движка?", "Reset the engine settings?")).setMessage(com.wastelanddroid.util.L.t("Настройки движка для ", "Engine settings for") + this.game.title + com.wastelanddroid.util.L.t(" (графика, управление, кэш шейдеров) будут созданы заново. Сохранения не удаляются.", " (graphics, controls, shader cache) will be created anew. Saves are not deleted.")).setPositiveButton(com.wastelanddroid.util.L.t("Сбросить", "Reset"), new DialogInterface.OnClickListener() {
             @Override
             public final void onClick(DialogInterface dialogInterface, int i) {
                 File home = FalloutEngine.homeDir(SettingsActivity.this, SettingsActivity.this.game.id);
@@ -825,9 +853,9 @@ public final class SettingsActivity extends Activity {
                         if (!n.equals("saves") && !n.equals("save_backups")) com.wastelanddroid.util.Files2.deleteTree(f);
                     }
                 }
-                Toast.makeText(SettingsActivity.this, "Готово — нажмите \"Играть\"", 1).show();
+                Toast.makeText(SettingsActivity.this, com.wastelanddroid.util.L.t("Готово — нажмите \"Играть\"", "Done — press \"Play\""), 1).show();
             }
-        }).setNegativeButton("Отмена", (DialogInterface.OnClickListener) null).show();
+        }).setNegativeButton(com.wastelanddroid.util.L.t("Отмена", "Cancel"), (DialogInterface.OnClickListener) null).show();
     }
 
     /* renamed from: com.wastelanddroid.SettingsActivity$3, reason: invalid class name */
@@ -851,12 +879,12 @@ public final class SettingsActivity extends Activity {
     private static String qualityName(DeviceProfile.Quality quality) {
         int i = AnonymousClass3.$SwitchMap$com$wastelanddroid$game$DeviceProfile$Quality[quality.ordinal()];
         if (i == 1) {
-            return "высокое";
+            return com.wastelanddroid.util.L.t("высокое", "high");
         }
         if (i == 2) {
-            return "среднее";
+            return com.wastelanddroid.util.L.t("среднее", "medium");
         }
-        return "низкое";
+        return com.wastelanddroid.util.L.t("низкое", "low");
     }
 
     @Override // android.app.Activity
@@ -878,7 +906,7 @@ public final class SettingsActivity extends Activity {
                     FileOutputStream fileOutputStream = new FileOutputStream(fileCoverFile);
                     try {
                         Files2.copy(inputStreamOpenInputStream, fileOutputStream);
-                        Toast.makeText(this, i == 12 ? "Обложка обновлена" : "Фон обновлён", 0).show();
+                        Toast.makeText(this, i == 12 ? com.wastelanddroid.util.L.t("Обложка обновлена", "Cover updated") : com.wastelanddroid.util.L.t("Фон обновлён", "Background updated"), 0).show();
                         fileOutputStream.close();
                         if (inputStreamOpenInputStream != null) {
                             inputStreamOpenInputStream.close();
@@ -888,7 +916,7 @@ public final class SettingsActivity extends Activity {
                 } finally {
                 }
             } catch (Exception e) {
-                Toast.makeText(this, "Не удалось загрузить картинку: " + e.getMessage(), 1).show();
+                Toast.makeText(this, com.wastelanddroid.util.L.t("Не удалось загрузить картинку: ", "Could not load the picture:") + e.getMessage(), 1).show();
             }
         }
         renderSection(false);

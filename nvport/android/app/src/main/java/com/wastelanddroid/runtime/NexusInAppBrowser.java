@@ -27,7 +27,7 @@ public class NexusInAppBrowser {
             textView.setTextSize(14.0f);
             linearLayout2.addView(textView, new LinearLayout.LayoutParams(0, -2, 1.0f));
             Button button = new Button(mainActivity);
-            button.setText("✕ Закрыть");
+            button.setText(com.wastelanddroid.util.L.t("✕ Закрыть", "✕ Close"));
             button.setTextColor(-12976364);
             button.setBackgroundColor(-15060192);
             button.setOnClickListener(new NexusCloseClick(dialog));

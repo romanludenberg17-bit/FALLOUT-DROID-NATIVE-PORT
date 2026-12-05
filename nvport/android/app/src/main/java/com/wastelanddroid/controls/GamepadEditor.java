@@ -26,21 +26,21 @@ public final class GamepadEditor {
         int iDp = Ui.dp(activity, 16.0f);
         int i = iDp / 2;
         linearLayoutColumn.setPadding(iDp, i, iDp, i);
-        linearLayoutColumn.addView(Ui.withIcon(Ui.hint(activity, GamepadInput.anyConnected() ? "Геймпад подключён" : "Геймпад не обнаружен — подключите по Bluetooth или USB"), R.drawable.ic_gamepad, Ui.FG_DIM));
-        linearLayoutColumn.addView(Ui.hint(activity, "Левый стик — ходьба, правый — обзор"));
-        linearLayoutColumn.addView(Ui.slider(activity, "Скорость обзора, %", 20, 300, Math.round(gamepadMappingLoad.lookSpeed * 100.0f), new Ui.IntCallback() { // from class: com.wastelanddroid.controls.GamepadEditor$$ExternalSyntheticLambda0
+        linearLayoutColumn.addView(Ui.withIcon(Ui.hint(activity, GamepadInput.anyConnected() ? com.wastelanddroid.util.L.t("Геймпад подключён", "Gamepad connected") : com.wastelanddroid.util.L.t("Геймпад не обнаружен — подключите по Bluetooth или USB", "No gamepad found — connect one over Bluetooth or USB")), R.drawable.ic_gamepad, Ui.FG_DIM));
+        linearLayoutColumn.addView(Ui.hint(activity, com.wastelanddroid.util.L.t("Левый стик — ходьба, правый — обзор", "Left stick — walk, right — look")));
+        linearLayoutColumn.addView(Ui.slider(activity, com.wastelanddroid.util.L.t("Скорость обзора, %", "Look speed, %"), 20, 300, Math.round(gamepadMappingLoad.lookSpeed * 100.0f), new Ui.IntCallback() { // from class: com.wastelanddroid.controls.GamepadEditor$$ExternalSyntheticLambda0
             @Override // com.wastelanddroid.util.Ui.IntCallback
             public final void on(int i2) {
                 gamepadMappingLoad.lookSpeed = i2 / 100.0f;
             }
         }));
-        linearLayoutColumn.addView(Ui.slider(activity, "Мёртвая зона стиков, %", 5, 40, Math.round(gamepadMappingLoad.deadzone * 100.0f), new Ui.IntCallback() { // from class: com.wastelanddroid.controls.GamepadEditor$$ExternalSyntheticLambda1
+        linearLayoutColumn.addView(Ui.slider(activity, com.wastelanddroid.util.L.t("Мёртвая зона стиков, %", "Stick dead zone, %"), 5, 40, Math.round(gamepadMappingLoad.deadzone * 100.0f), new Ui.IntCallback() { // from class: com.wastelanddroid.controls.GamepadEditor$$ExternalSyntheticLambda1
             @Override // com.wastelanddroid.util.Ui.IntCallback
             public final void on(int i2) {
                 gamepadMappingLoad.deadzone = i2 / 100.0f;
             }
         }));
-        CheckBox checkBoxCheck = Ui.check(activity, "Инвертировать ось Y", gamepadMappingLoad.invertY);
+        CheckBox checkBoxCheck = Ui.check(activity, com.wastelanddroid.util.L.t("Инвертировать ось Y", "Invert the Y axis"), gamepadMappingLoad.invertY);
         checkBoxCheck.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() { // from class: com.wastelanddroid.controls.GamepadEditor$$ExternalSyntheticLambda2
             @Override // android.widget.CompoundButton.OnCheckedChangeListener
             public final void onCheckedChanged(CompoundButton compoundButton, boolean z) {
@@ -68,7 +68,7 @@ public final class GamepadEditor {
                         public final void onClick(DialogInterface dialogInterface, int i3) {
                             GamepadEditor.lambda$show$3(gamepadMapping, i2, button, dialogInterface, i3);
                         }
-                    }).setNeutralButton("Не назначать", new DialogInterface.OnClickListener() { // from class: com.wastelanddroid.controls.GamepadEditor$$ExternalSyntheticLambda8
+                    }).setNeutralButton(com.wastelanddroid.util.L.t("Не назначать", "Not assigned"), new DialogInterface.OnClickListener() { // from class: com.wastelanddroid.controls.GamepadEditor$$ExternalSyntheticLambda8
                         @Override // android.content.DialogInterface.OnClickListener
                         public final void onClick(DialogInterface dialogInterface, int i3) {
                             GamepadEditor.lambda$show$4(gamepadMapping, i2, button, dialogInterface, i3);
@@ -77,7 +77,7 @@ public final class GamepadEditor {
                 }
             });
             linearLayoutRow.addView(buttonGhostButton);
-            CheckBox checkBoxCheck2 = Ui.check(activity, "фикс.", gamepadMappingLoad.toggles.contains(Integer.valueOf(iIntValue)));
+            CheckBox checkBoxCheck2 = Ui.check(activity, com.wastelanddroid.util.L.t("фикс.", "tog."), gamepadMappingLoad.toggles.contains(Integer.valueOf(iIntValue)));
             checkBoxCheck2.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() { // from class: com.wastelanddroid.controls.GamepadEditor$$ExternalSyntheticLambda4
                 @Override // android.widget.CompoundButton.OnCheckedChangeListener
                 public final void onCheckedChanged(CompoundButton compoundButton, boolean z) {
@@ -89,12 +89,12 @@ public final class GamepadEditor {
         }
         ScrollView scrollView = new ScrollView(activity);
         scrollView.addView(linearLayoutColumn);
-        new AlertDialog.Builder(activity).setTitle("Геймпад").setView(scrollView).setPositiveButton("Сохранить", new DialogInterface.OnClickListener() { // from class: com.wastelanddroid.controls.GamepadEditor$$ExternalSyntheticLambda5
+        new AlertDialog.Builder(activity).setTitle(com.wastelanddroid.util.L.t("Геймпад", "Gamepad")).setView(scrollView).setPositiveButton(com.wastelanddroid.util.L.t("Сохранить", "Save"), new DialogInterface.OnClickListener() { // from class: com.wastelanddroid.controls.GamepadEditor$$ExternalSyntheticLambda5
             @Override // android.content.DialogInterface.OnClickListener
             public final void onClick(DialogInterface dialogInterface, int i2) {
                 GamepadEditor.lambda$show$7(gamepadMappingLoad, activity, dialogInterface, i2);
             }
-        }).setNeutralButton("По умолчанию", new DialogInterface.OnClickListener() { // from class: com.wastelanddroid.controls.GamepadEditor$$ExternalSyntheticLambda6
+        }).setNeutralButton(com.wastelanddroid.util.L.t("По умолчанию", "Default"), new DialogInterface.OnClickListener() { // from class: com.wastelanddroid.controls.GamepadEditor$$ExternalSyntheticLambda6
             @Override // android.content.DialogInterface.OnClickListener
             public final void onClick(DialogInterface dialogInterface, int i2) {
         try {
@@ -105,7 +105,7 @@ public final class GamepadEditor {
             throw new RuntimeException(__e);
         }
     }
-        }).setNegativeButton("Отмена", (DialogInterface.OnClickListener) null).show();
+        }).setNegativeButton(com.wastelanddroid.util.L.t("Отмена", "Cancel"), (DialogInterface.OnClickListener) null).show();
     }
 
     static /* synthetic */ void lambda$show$3(GamepadMapping gamepadMapping, int i, Button button, DialogInterface dialogInterface, int i2) {
@@ -132,9 +132,9 @@ public final class GamepadEditor {
     static /* synthetic */ void lambda$show$7(GamepadMapping gamepadMapping, Activity activity, DialogInterface dialogInterface, int i) {
         try {
             gamepadMapping.save(activity);
-            Toast.makeText(activity, "Раскладка геймпада сохранена", 0).show();
+            Toast.makeText(activity, com.wastelanddroid.util.L.t("Раскладка геймпада сохранена", "Gamepad layout saved"), 0).show();
         } catch (Exception e) {
-            Toast.makeText(activity, "Ошибка: " + e.getMessage(), 1).show();
+            Toast.makeText(activity, com.wastelanddroid.util.L.t("Ошибка: ", "Error:") + e.getMessage(), 1).show();
         }
     }
 }

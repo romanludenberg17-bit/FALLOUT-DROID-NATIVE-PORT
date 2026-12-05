@@ -290,15 +290,15 @@ public final class ModManager {
                 case ArchiveInstaller.OK:
                     break;
                 case ArchiveInstaller.ERR_REPLACER:
-                    throw new IOException("Реплейсеры тел и одежды доступны на Snapdragon 7+ Gen 2 и мощнее (ваш чип: " + r.detail + ")");
+                    throw new IOException(com.wastelanddroid.util.L.t("Реплейсеры тел и одежды доступны на Snapdragon 7+ Gen 2 и мощнее (ваш чип: ", "Body and clothing replacers are available on Snapdragon 7+ Gen 2 and faster (your chip:") + r.detail + ")");
                 case ArchiveInstaller.ERR_RAR:
-                    throw new IOException("Архивы .rar не поддерживаются — перепакуйте в .zip или .7z");
+                    throw new IOException(com.wastelanddroid.util.L.t("Архивы .rar не поддерживаются — перепакуйте в .zip или .7z", ".rar archives are not supported — repack as .zip or .7z"));
                 case ArchiveInstaller.ERR_LAYOUT:
-                    throw new IOException("В архиве нет папок Data (meshes, textures…) — только варианты; распакуйте нужный вариант по инструкции мода");
+                    throw new IOException(com.wastelanddroid.util.L.t("В архиве нет папок Data (meshes, textures…) — только варианты; распакуйте нужный вариант по инструкции мода", "The archive has no Data folders (meshes, textures…), only variants; unpack the one you need as the mod's instructions say"));
                 case ArchiveInstaller.ERR_EMPTY:
-                    throw new IOException("В архиве не найдено файлов для папки Data");
+                    throw new IOException(com.wastelanddroid.util.L.t("В архиве не найдено файлов для папки Data", "No files for the Data folder were found in the archive"));
                 default:
-                    throw new IOException("Не удалось распаковать архив (" + r.code + ") " + r.detail);
+                    throw new IOException(com.wastelanddroid.util.L.t("Не удалось распаковать архив (", "Could not unpack the archive (") + r.code + ") " + r.detail);
             }
             installedMod.files.addAll(r.files);
             saveMod(installedMod);

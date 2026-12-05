@@ -3270,8 +3270,157 @@ body.gamepad-connected-mode #ingame-controls-layer {
 
 /* v1.1.83 QUOTE WRAP FIX */ .setup-tip-text,#setup-tip-text{white-space:normal!important;overflow-wrap:break-word!important;word-break:normal!important;line-height:1.45!important;}
 </style>
+<style id="fd-motion">
+/* [motion] Interface animations: tab and section transitions, staggered entrances, pressed
+   buttons with a ripple, modals that pop in, a breathing PLAY button. Reduced when the
+   system asks for less motion. */
+@keyframes fdIn { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes fdInSide { from { opacity: 0; transform: translateX(var(--fd-dx, 22px)); } to { opacity: 1; transform: none; } }
+@keyframes fdPop { 0% { opacity: 0; transform: scale(.92) translateY(10px); } 60% { opacity: 1; transform: scale(1.012); } 100% { transform: none; } }
+@keyframes fdFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fdRipple { from { transform: scale(0); opacity: .45; } to { transform: scale(2.6); opacity: 0; } }
+@keyframes fdBreathe { 0%, 100% { box-shadow: 0 0 0 0 rgba(46,230,120,.0), 0 6px 22px rgba(46,230,120,.18); } 50% { box-shadow: 0 0 0 6px rgba(46,230,120,.10), 0 8px 30px rgba(46,230,120,.32); } }
+@keyframes fdSheen { from { transform: translateX(-120%) skewX(-20deg); } to { transform: translateX(260%) skewX(-20deg); } }
+.tab-pane.active.fd-enter { animation: fdInSide .42s cubic-bezier(.2,0,0,1) both; }
+.settings-section.active.fd-enter { animation: fdIn .36s cubic-bezier(.2,0,0,1) both; }
+.fd-stagger > * { animation: fdIn .5s cubic-bezier(.2,0,0,1) both; animation-delay: calc(var(--fd-i, 0) * 55ms + 60ms); }
+.modal-backdrop:not(.hidden), [id$="-modal"]:not(.hidden), [id$="-overlay"]:not(.hidden) { animation: fdFade .22s ease-out both; }
+.modal-window, .setup-glass-card { animation: fdPop .42s cubic-bezier(.2,0,0,1) both; }
+.nav-tab-btn, .btn-next-dalee, .perm-btn, .btn-secondary-sm, .modstore-card, .game-select-card, .spec-pill-card, .card-box, button { transition: transform .16s cubic-bezier(.2,0,0,1), box-shadow .25s ease, background-color .25s ease, color .25s ease; }
+.fd-press { transform: scale(.96) !important; }
+.modstore-card:hover, .game-select-card:hover { transform: translateY(-2px); }
+.nav-tab-btn.active { transition: background-color .3s ease, color .3s ease, transform .3s cubic-bezier(.2,0,0,1); }
+.fd-ripple-host { position: relative; overflow: hidden; }
+.fd-ripple { position: absolute; border-radius: 50%; pointer-events: none; background: currentColor; animation: fdRipple .55s ease-out forwards; }
+.play-now-btn { animation: fdBreathe 2.6s ease-in-out infinite; position: relative; overflow: hidden; }
+.play-now-btn::after { content: ""; position: absolute; top: 0; bottom: 0; width: 30%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.28), transparent); animation: fdSheen 3.4s ease-in-out 1.2s infinite; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .fd-stagger > *, .tab-pane.active.fd-enter, .modal-window, .setup-glass-card, .play-now-btn { animation: none !important; } }
+</style>
+<script>
+/* [motion] The behaviour behind fd-motion's styles. */
+(function(){
+  function stagger(root) {
+    if (!root) return;
+    var kids = root.children; root.classList.remove('fd-stagger'); void root.offsetWidth;
+    for (var i = 0; i < kids.length && i < 24; i++) kids[i].style.setProperty('--fd-i', i);
+    root.classList.add('fd-stagger');
+  }
+  function enter(el, dx) {
+    if (!el) return; el.classList.remove('fd-enter'); el.style.setProperty('--fd-dx', (dx || 22) + 'px'); void el.offsetWidth; el.classList.add('fd-enter');
+    var first = el.querySelector('.modstore-grid, .guides-grid, .settings-sidebar, .card-grid, .hero-grid') || el.firstElementChild;
+    stagger(first);
+  }
+  var order = ['home','modstore','guides','controls','settings','about'], last = 'home';
+  document.addEventListener('DOMContentLoaded', function() {
+    var t = window.switchMainTab;
+    if (typeof t === 'function') window.switchMainTab = function(id) {
+      var dir = order.indexOf(id) >= order.indexOf(last) ? 1 : -1; last = id;
+      t.apply(this, arguments); enter(document.getElementById('pane-' + id), 26 * dir);
+    };
+    var s = window.switchSettingsSub;
+    if (typeof s === 'function') window.switchSettingsSub = function(id) { s.apply(this, arguments); enter(document.getElementById('set-sec-' + id), 14); };
+    // The first screen comes in piece by piece.
+    var hdr = document.querySelector('.top-nav-header'); if (hdr) { hdr.style.animation = 'fdIn .55s cubic-bezier(.2,0,0,1) both'; }
+    stagger(document.getElementById('main-nav-strip'));
+    var home = document.getElementById('pane-home'); if (home) enter(home, 0);
+  });
+  // Pressed controls: a quick squeeze and a ripple from the touch point.
+  document.addEventListener('pointerdown', function(e) {
+    var b = e.target.closest && e.target.closest('button, .nav-tab-btn, .modstore-card, .game-select-card, .perm-btn, [onclick]');
+    if (!b || b.disabled) return;
+    b.classList.add('fd-press');
+    var r = b.getBoundingClientRect(), d = Math.max(r.width, r.height);
+    if (getComputedStyle(b).position === 'static') b.classList.add('fd-ripple-host');
+    if (getComputedStyle(b).overflow !== 'hidden') b.classList.add('fd-ripple-host');
+    var w = document.createElement('span'); w.className = 'fd-ripple';
+    w.style.width = w.style.height = d + 'px'; w.style.left = (e.clientX - r.left - d / 2) + 'px'; w.style.top = (e.clientY - r.top - d / 2) + 'px';
+    b.appendChild(w); setTimeout(function() { w.remove(); }, 600);
+  }, { passive: true });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function(ev) {
+    document.addEventListener(ev, function() { document.querySelectorAll('.fd-press').forEach(function(x) { x.classList.remove('fd-press'); }); }, { passive: true });
+  });
+})();
+</script>
 </head>
-<body><div id="rommy-splash" style="position:fixed;inset:0;z-index:999999;background:#000;display:flex;align-items:center;justify-content:center;opacity:1;transition:opacity 0.45s ease-in;pointer-events:auto;"><img id="rommy-splash-img" src="../art/rommy_splash.jpg" alt="ROMMY PRODUCTION" style="width:100%;height:100%;object-fit:contain;display:block;background:#000;opacity:0;transform:scale(0.97);transition:opacity 0.45s ease-out,transform 0.45s ease-out;"></div><script>(function(){var s=document.getElementById("rommy-splash"),im=document.getElementById("rommy-splash-img");if(!s||!im)return;requestAnimationFrame(function(){requestAnimationFrame(function(){im.style.opacity="1";im.style.transform="scale(1)";});});setTimeout(function(){s.style.opacity="0";s.style.pointerEvents="none";setTimeout(function(){if(s&&s.parentNode)s.parentNode.removeChild(s);},480);},1100);})();</script>
+<body><script src="i18n_en.js"></script>
+<script>
+/* [i18n] The launcher's language: ?lang= from the app (L.java), else the last one used.
+   English: every Russian text the page shows (text, titles, placeholders, alerts, texts set
+   later by the scripts) is replaced as it appears, whole texts first, then the known parts
+   of composed ones. window.fdSetLang('en'|'ru') switches and reloads. */
+(function(){
+  var q = null; try { q = new URLSearchParams(location.search).get('lang'); } catch(e) {}
+  var lang = q || (function(){ try { return localStorage.getItem('fd_lang'); } catch(e) { return null; } })() || 'ru';
+  try { localStorage.setItem('fd_lang', lang); } catch(e) {}
+  window.FD_LANG = lang;
+  window.fdT = function(ru, en) { return lang === 'en' ? en : ru; };
+  window.fdSetLang = function(l) {
+    try { localStorage.setItem('fd_lang', l); } catch(e) {}
+    var u = location.href.split('?')[0]; location.replace(u + '?lang=' + l);
+  };
+  if (lang !== 'en' || !window.FD_EN) return;
+  document.documentElement.lang = 'en';
+  var M = window.FD_EN, CYR = /[А-Яа-яЁё]/;
+  var norm = function(t) { return t.replace(/\s+/g, ' ').trim(); };
+  var N = {}, NL = {}; Object.keys(M).forEach(function(k) { N[norm(k)] = M[k]; NL[norm(k).toLowerCase()] = M[k]; });
+  /* A text shown in capitals (text-transform in a script) keeps its capitals. */
+  var look = function(t) { if (N[t] !== undefined) return N[t]; var v = NL[t.toLowerCase()]; if (v === undefined) return undefined; return t === t.toUpperCase() ? v.toUpperCase() : v; };
+  var keys = Object.keys(N).sort(function(a, b) { return b.length - a.length; });
+  var esc = function(k) { return k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s+'); };
+  var RE = new RegExp('(?<![А-Яа-яЁё])(?:' + keys.map(esc).join('|') + ')(?![А-Яа-яЁё])', 'gi');
+  function tr(s) {
+    if (!s || !CYR.test(s)) return s;
+    var t = norm(s);
+    var whole = look(t);
+    if (whole !== undefined) {
+      var lead = s.match(/^\s*/)[0], tail = s.match(/\s*$/)[0];
+      return lead + whole + tail;
+    }
+    return s.replace(RE, function(m) { var v = look(norm(m)); return v === undefined ? m : v; });
+  }
+  window.fdTr = tr;
+  var ATTRS = ['title', 'placeholder', 'aria-label', 'alt', 'data-title', 'data-label'];
+  var busy = false;
+  function el(e) {
+    for (var i = 0; i < ATTRS.length; i++) {
+      var a = e.getAttribute && e.getAttribute(ATTRS[i]);
+      if (a && CYR.test(a)) e.setAttribute(ATTRS[i], tr(a));
+    }
+    if (e.tagName === 'INPUT' && (e.type === 'button' || e.type === 'submit') && CYR.test(e.value)) e.value = tr(e.value);
+  }
+  function walk(root) {
+    if (root.nodeType === 3) { var pp = root.parentNode; if (pp && (pp.tagName === 'SCRIPT' || pp.tagName === 'STYLE')) return; if (CYR.test(root.nodeValue)) { var v = tr(root.nodeValue); if (v !== root.nodeValue) root.nodeValue = v; } return; }
+    if (root.nodeType !== 1 || root.tagName === 'SCRIPT' || root.tagName === 'STYLE') return;
+    el(root);
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, null);
+    var n;
+    while ((n = w.nextNode())) {
+      if (n.nodeType === 3) {
+        var p = n.parentNode;
+        if (p && (p.tagName === 'SCRIPT' || p.tagName === 'STYLE')) continue;
+        if (CYR.test(n.nodeValue)) { var t = tr(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t; }
+      } else el(n);
+    }
+  }
+  new MutationObserver(function(list) {
+    if (busy) return; busy = true;
+    try {
+      for (var i = 0; i < list.length; i++) {
+        var r = list[i];
+        if (r.type === 'childList') { for (var j = 0; j < r.addedNodes.length; j++) walk(r.addedNodes[j]); }
+        else if (r.type === 'characterData') walk(r.target);
+        else if (r.type === 'attributes') el(r.target);
+      }
+    } finally { busy = false; }
+  }).observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+  var A = window.alert, C = window.confirm, P = window.prompt;
+  window.alert = function(m) { return A.call(window, tr(String(m))); };
+  window.confirm = function(m) { return C.call(window, tr(String(m))); };
+  window.prompt = function(m, d) { return P.call(window, tr(String(m)), d); };
+  document.addEventListener('DOMContentLoaded', function() { walk(document.body); document.title = tr(document.title); });
+})();
+</script>
+<div id="rommy-splash" style="position:fixed;inset:0;z-index:999999;background:#000;display:flex;align-items:center;justify-content:center;opacity:1;transition:opacity 0.45s ease-in;pointer-events:auto;"><img id="rommy-splash-img" src="../art/rommy_splash.jpg" alt="ROMMY PRODUCTION" style="width:100%;height:100%;object-fit:contain;display:block;background:#000;opacity:0;transform:scale(0.97);transition:opacity 0.45s ease-out,transform 0.45s ease-out;"></div><script>(function(){var s=document.getElementById("rommy-splash"),im=document.getElementById("rommy-splash-img");if(!s||!im)return;requestAnimationFrame(function(){requestAnimationFrame(function(){im.style.opacity="1";im.style.transform="scale(1)";});});setTimeout(function(){s.style.opacity="0";s.style.pointerEvents="none";setTimeout(function(){if(s&&s.parentNode)s.parentNode.removeChild(s);},480);},1100);})();</script>
 
 <!-- 1. LOADING SCREEN SLIDESHOW BACKDROP (All 11 Loading Screens from resources.zip) -->
 <div id="slideshow-backdrop">

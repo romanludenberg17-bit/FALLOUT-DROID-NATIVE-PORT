@@ -49,7 +49,7 @@ public final class ControlsEditorActivity extends Activity {
         WastelandBackdrop wastelandBackdrop = new WastelandBackdrop(this);
         wastelandBackdrop.setAlpha(0.5f);
         this.root.addView(wastelandBackdrop, new FrameLayout.LayoutParams(-1, -1));
-        TextView textViewLabel = Ui.label(this, "Обзор: свайп по пустому месту экрана");
+        TextView textViewLabel = Ui.label(this, com.wastelanddroid.util.L.t("Обзор: свайп по пустому месту экрана", "Look: swipe on an empty part of the screen"));
         textViewLabel.setTextColor(Ui.FG_DIM);
         this.root.addView(textViewLabel, new FrameLayout.LayoutParams(-2, -2, 17));
         ScreenKeysOverlay screenKeys = new ScreenKeysOverlay(this, new Function2() { // from class: com.wastelanddroid.controls.ControlsEditorActivity$$ExternalSyntheticLambda19
@@ -85,7 +85,7 @@ public final class ControlsEditorActivity extends Activity {
         int iDp = Ui.dp(this, 10.0f);
         this.panel.setPadding(iDp, Ui.dp(this, 4.0f), iDp, iDp);
         LinearLayout linearLayoutRow = Ui.row(this);
-        TextView textViewLabel = Ui.label(this, "===  УПРАВЛЕНИЕ  ===");
+        TextView textViewLabel = Ui.label(this, com.wastelanddroid.util.L.t("===  УПРАВЛЕНИЕ  ===", "===  CONTROLS  ==="));
         textViewLabel.setTypeface(Ui.mono(true));
         textViewLabel.setTextColor(Ui.AMBER);
         textViewLabel.setGravity(17);
@@ -108,17 +108,17 @@ public final class ControlsEditorActivity extends Activity {
         });
         LinearLayout linearLayoutColumn2 = Ui.column(this);
         this.panelBody = linearLayoutColumn2;
-        linearLayoutColumn2.addView(Ui.hint(this, "Перетаскивайте кнопки. Нажмите на кнопку — рядом откроется её настройка."));
+        linearLayoutColumn2.addView(Ui.hint(this, com.wastelanddroid.util.L.t("Перетаскивайте кнопки. Нажмите на кнопку — рядом откроется её настройка.", "Drag the buttons. Tap a button — its settings open next to it.")));
         final SharedPreferences sharedPreferences = getSharedPreferences("wasteland", 0);
         LinearLayout linearLayoutRow2 = Ui.row(this);
         final int[] iArr = {sharedPreferences.getInt(FalloutInput.BTN_SCALE, 100)};
-        linearLayoutRow2.addView(Ui.slider(this, "Размер всех кнопок, %", 60, 160, iArr[0], new Ui.IntCallback() { // from class: com.wastelanddroid.controls.ControlsEditorActivity$$ExternalSyntheticLambda3
+        linearLayoutRow2.addView(Ui.slider(this, com.wastelanddroid.util.L.t("Размер всех кнопок, %", "Size of all buttons, %"), 60, 160, iArr[0], new Ui.IntCallback() { // from class: com.wastelanddroid.controls.ControlsEditorActivity$$ExternalSyntheticLambda3
             @Override // com.wastelanddroid.util.Ui.IntCallback
             public final void on(int i) {
                 ControlsEditorActivity.this.lambda$buildPanel$4(iArr, sharedPreferences, i);
             }
         }), Ui.weight());
-        linearLayoutRow2.addView(Ui.slider(this, "Прозрачность всех, %", 20, 100, sharedPreferences.getInt(FalloutInput.BTN_OPACITY, 100), new Ui.IntCallback() { // from class: com.wastelanddroid.controls.ControlsEditorActivity$$ExternalSyntheticLambda4
+        linearLayoutRow2.addView(Ui.slider(this, com.wastelanddroid.util.L.t("Прозрачность всех, %", "Opacity of all, %"), 20, 100, sharedPreferences.getInt(FalloutInput.BTN_OPACITY, 100), new Ui.IntCallback() { // from class: com.wastelanddroid.controls.ControlsEditorActivity$$ExternalSyntheticLambda4
             @Override // com.wastelanddroid.util.Ui.IntCallback
             public final void on(int i) {
                 ControlsEditorActivity.this.lambda$buildPanel$5(sharedPreferences, i);
@@ -126,7 +126,7 @@ public final class ControlsEditorActivity extends Activity {
         }), Ui.weight());
         this.panelBody.addView(linearLayoutRow2);
         LinearLayout linearLayoutRow3 = Ui.row(this);
-        linearLayoutRow3.addView(Ui.slider(this, "Чувствительность обзора, %", 30, 300, sharedPreferences.getInt(FalloutInput.LOOK_SENS, 115), new Ui.IntCallback() { // from class: com.wastelanddroid.controls.ControlsEditorActivity$$ExternalSyntheticLambda5
+        linearLayoutRow3.addView(Ui.slider(this, com.wastelanddroid.util.L.t("Чувствительность обзора, %", "Look sensitivity, %"), 30, 300, sharedPreferences.getInt(FalloutInput.LOOK_SENS, 115), new Ui.IntCallback() { // from class: com.wastelanddroid.controls.ControlsEditorActivity$$ExternalSyntheticLambda5
             @Override // com.wastelanddroid.util.Ui.IntCallback
             public final void on(int i) {
                 sharedPreferences.edit().putInt(FalloutInput.LOOK_SENS, i).apply();
@@ -134,13 +134,13 @@ public final class ControlsEditorActivity extends Activity {
         }), Ui.weight());
         this.panelBody.addView(linearLayoutRow3);
         LinearLayout linearLayoutRow4 = Ui.row(this);
-        linearLayoutRow4.addView(pref(sharedPreferences, "Обзор с кнопки огня", FalloutInput.FIRE_LOOK, true), Ui.weight());
-        linearLayoutRow4.addView(pref(sharedPreferences, "Обзор правой половиной", FalloutInput.LOOK_RIGHT, false), Ui.weight());
+        linearLayoutRow4.addView(pref(sharedPreferences, com.wastelanddroid.util.L.t("Обзор с кнопки огня", "Look from the fire button"), FalloutInput.FIRE_LOOK, true), Ui.weight());
+        linearLayoutRow4.addView(pref(sharedPreferences, com.wastelanddroid.util.L.t("Обзор правой половиной", "Look with the right half"), FalloutInput.LOOK_RIGHT, false), Ui.weight());
         this.panelBody.addView(linearLayoutRow4);
         LinearLayout linearLayoutRow5 = Ui.row(this);
-        linearLayoutRow5.addView(pref(sharedPreferences, "Вибрация", FalloutInput.HAPTICS, true), Ui.weight());
-        linearLayoutRow5.addView(pref(sharedPreferences, "Касание = клик мыши", FalloutInput.TAP_FIRES, true), Ui.weight());
-        CheckBox checkBoxCheck = Ui.check(this, "Подписи", sharedPreferences.getBoolean(FalloutInput.BTN_LABELS, true));
+        linearLayoutRow5.addView(pref(sharedPreferences, com.wastelanddroid.util.L.t("Вибрация", "Vibration"), FalloutInput.HAPTICS, true), Ui.weight());
+        linearLayoutRow5.addView(pref(sharedPreferences, com.wastelanddroid.util.L.t("Касание = клик мыши", "Touch = mouse click"), FalloutInput.TAP_FIRES, true), Ui.weight());
+        CheckBox checkBoxCheck = Ui.check(this, com.wastelanddroid.util.L.t("Подписи", "Labels"), sharedPreferences.getBoolean(FalloutInput.BTN_LABELS, true));
         checkBoxCheck.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() { // from class: com.wastelanddroid.controls.ControlsEditorActivity$$ExternalSyntheticLambda6
             @Override // android.widget.CompoundButton.OnCheckedChangeListener
             public final void onCheckedChanged(CompoundButton compoundButton, boolean z) {
@@ -150,13 +150,13 @@ public final class ControlsEditorActivity extends Activity {
         linearLayoutRow5.addView(checkBoxCheck, Ui.weight());
         this.panelBody.addView(linearLayoutRow5);
         LinearLayout linearLayoutRow6 = Ui.row(this);
-        linearLayoutRow6.addView(pref(sharedPreferences, "Показывать курсор", FalloutInput.SHOW_CURSOR, true), Ui.weight());
-        linearLayoutRow6.addView(pref(sharedPreferences, "Инверсия по вертикали", FalloutInput.INVERT_Y, false), Ui.weight());
+        linearLayoutRow6.addView(pref(sharedPreferences, com.wastelanddroid.util.L.t("Показывать курсор", "Show the cursor"), FalloutInput.SHOW_CURSOR, true), Ui.weight());
+        linearLayoutRow6.addView(pref(sharedPreferences, com.wastelanddroid.util.L.t("Инверсия по вертикали", "Vertical inversion"), FalloutInput.INVERT_Y, false), Ui.weight());
         this.panelBody.addView(linearLayoutRow6);
         LinearLayout linearLayoutRow7 = Ui.row(this);
-        linearLayoutRow7.addView(Ui.hint(this, "Цвет кнопок:"));
+        linearLayoutRow7.addView(Ui.hint(this, com.wastelanddroid.util.L.t("Цвет кнопок:", "Button color:")));
         int[] iArr2 = {Ui.ACCENT_COLORS[1], Ui.ACCENT_COLORS[0], Ui.ACCENT_COLORS[2]};
-        String[] strArr = {"Оранжевый", "Зелёный", "Белый"};
+        String[] strArr = {com.wastelanddroid.util.L.t("Оранжевый", "Orange"), com.wastelanddroid.util.L.t("Зелёный", "Green"), com.wastelanddroid.util.L.t("Белый", "White")};
         for (int i = 0; i < 3; i++) {
             final int i2 = iArr2[i];
             Button buttonStyledButton = Ui.styledButton(this, strArr[i], new View.OnClickListener() { // from class: com.wastelanddroid.controls.ControlsEditorActivity$$ExternalSyntheticLambda7
@@ -170,19 +170,19 @@ public final class ControlsEditorActivity extends Activity {
         }
         this.panelBody.addView(linearLayoutRow7);
         LinearLayout linearLayoutRow8 = Ui.row(this);
-        linearLayoutRow8.addView(Ui.ghostButton(this, R.drawable.ic_plus, "Добавить кнопку", new View.OnClickListener() { // from class: com.wastelanddroid.controls.ControlsEditorActivity$$ExternalSyntheticLambda8
+        linearLayoutRow8.addView(Ui.ghostButton(this, R.drawable.ic_plus, com.wastelanddroid.util.L.t("Добавить кнопку", "Add a button"), new View.OnClickListener() { // from class: com.wastelanddroid.controls.ControlsEditorActivity$$ExternalSyntheticLambda8
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
                 ControlsEditorActivity.this.lambda$buildPanel$9(view);
             }
         }), Ui.weight());
-        linearLayoutRow8.addView(Ui.ghostButton(this, R.drawable.ic_restore, "Сбросить", new View.OnClickListener() { // from class: com.wastelanddroid.controls.ControlsEditorActivity$$ExternalSyntheticLambda9
+        linearLayoutRow8.addView(Ui.ghostButton(this, R.drawable.ic_restore, com.wastelanddroid.util.L.t("Сбросить", "Reset"), new View.OnClickListener() { // from class: com.wastelanddroid.controls.ControlsEditorActivity$$ExternalSyntheticLambda9
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
                 ControlsEditorActivity.this.lambda$buildPanel$10(sharedPreferences, view);
             }
         }), Ui.weight());
-        linearLayoutRow8.addView(Ui.button(this, R.drawable.ic_check, "Готово", new View.OnClickListener() { // from class: com.wastelanddroid.controls.ControlsEditorActivity$$ExternalSyntheticLambda10
+        linearLayoutRow8.addView(Ui.button(this, R.drawable.ic_check, com.wastelanddroid.util.L.t("Готово", "Done"), new View.OnClickListener() { // from class: com.wastelanddroid.controls.ControlsEditorActivity$$ExternalSyntheticLambda10
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
                 ControlsEditorActivity.this.lambda$buildPanel$11(view);
@@ -260,7 +260,7 @@ public final class ControlsEditorActivity extends Activity {
         this.keys.load(ScreenKeyStore.encode(PcLayout.defaults(this)));
         this.keys.startEditing();
         closeMini();
-        Toast.makeText(this, "Стандартная раскладка Fallout", 0).show();
+        Toast.makeText(this, com.wastelanddroid.util.L.t("Стандартная раскладка Fallout", "Standard Fallout layout"), 0).show();
     }
 
     /* JADX INFO: Access modifiers changed from: private */
@@ -324,7 +324,7 @@ public final class ControlsEditorActivity extends Activity {
         int iDp = Ui.dp(this, 10.0f);
         this.mini.setPadding(iDp, iDp, iDp, iDp);
         LinearLayout linearLayoutRow = Ui.row(this);
-        TextView textViewLabel = Ui.label(this, z ? "Стик движения (WASD)" : "Кнопка: " + screenKeyStateOf.shownLabel(this));
+        TextView textViewLabel = Ui.label(this, z ? com.wastelanddroid.util.L.t("Стик движения (WASD)", "Movement stick (WASD)") : com.wastelanddroid.util.L.t("Кнопка: ", "Button:") + screenKeyStateOf.shownLabel(this));
         textViewLabel.setTypeface(Ui.mono(true));
         textViewLabel.setTextColor(Ui.AMBER);
         linearLayoutRow.addView(textViewLabel, Ui.weight());
@@ -335,23 +335,23 @@ public final class ControlsEditorActivity extends Activity {
             }
         }));
         this.mini.addView(linearLayoutRow);
-        this.mini.addView(Ui.slider(this, "Размер", 24, 140, screenKeyStateOf.getSize(), new Ui.IntCallback() { // from class: com.wastelanddroid.controls.ControlsEditorActivity$$ExternalSyntheticLambda11
+        this.mini.addView(Ui.slider(this, com.wastelanddroid.util.L.t("Размер", "Size"), 24, 140, screenKeyStateOf.getSize(), new Ui.IntCallback() { // from class: com.wastelanddroid.controls.ControlsEditorActivity$$ExternalSyntheticLambda11
             @Override // com.wastelanddroid.util.Ui.IntCallback
             public final void on(int i) {
                 ControlsEditorActivity.this.lambda$showMini$14(list, i);
             }
         }));
-        this.mini.addView(Ui.slider(this, "Прозрачность, %", 15, 100, Math.round(screenKeyStateOf.getOpacity() * 100.0f), new Ui.IntCallback() { // from class: com.wastelanddroid.controls.ControlsEditorActivity$$ExternalSyntheticLambda13
+        this.mini.addView(Ui.slider(this, com.wastelanddroid.util.L.t("Прозрачность, %", "Opacity, %"), 15, 100, Math.round(screenKeyStateOf.getOpacity() * 100.0f), new Ui.IntCallback() { // from class: com.wastelanddroid.controls.ControlsEditorActivity$$ExternalSyntheticLambda13
             @Override // com.wastelanddroid.util.Ui.IntCallback
             public final void on(int i) {
                 ControlsEditorActivity.this.lambda$showMini$15(list, i);
             }
         }));
         if (!z) {
-            this.mini.addView(Ui.hint(this, "Форма:"));
+            this.mini.addView(Ui.hint(this, com.wastelanddroid.util.L.t("Форма:", "Shape:")));
             LinearLayout linearLayoutRow2 = Ui.row(this);
             int[][] iArr = {new int[]{2, 0}, new int[]{3, 0}, new int[]{7, 0}, new int[]{8, 0}, new int[]{9, 0}, new int[]{10, 0}};
-            String[] strArr = {"Круг", "Квадрат", "Овал", "Ромб", "Шестиуг.", "Без формы"};
+            String[] strArr = {com.wastelanddroid.util.L.t("Круг", "Circle"), com.wastelanddroid.util.L.t("Квадрат", "Square"), com.wastelanddroid.util.L.t("Овал", "Oval"), com.wastelanddroid.util.L.t("Ромб", "Diamond"), com.wastelanddroid.util.L.t("Шестиуг.", "Hexagon"), com.wastelanddroid.util.L.t("Без формы", "No shape")};
             int i = 0;
             while (true) {
                 f = 11.0f;
@@ -371,7 +371,7 @@ public final class ControlsEditorActivity extends Activity {
                 i++;
             }
             this.mini.addView(linearLayoutRow2);
-            CheckBox checkBoxCheck = Ui.check(this, "Фиксация (нажал — держится)", screenKeyStateOf.getToggle());
+            CheckBox checkBoxCheck = Ui.check(this, com.wastelanddroid.util.L.t("Фиксация (нажал — держится)", "Toggle (press — it stays held)"), screenKeyStateOf.getToggle());
             checkBoxCheck.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() { // from class: com.wastelanddroid.controls.ControlsEditorActivity$$ExternalSyntheticLambda15
                 @Override // android.widget.CompoundButton.OnCheckedChangeListener
                 public final void onCheckedChanged(CompoundButton compoundButton, boolean z2) {
@@ -379,7 +379,7 @@ public final class ControlsEditorActivity extends Activity {
                 }
             });
             this.mini.addView(checkBoxCheck);
-            this.mini.addView(Ui.hint(this, "Что делает кнопка:"));
+            this.mini.addView(Ui.hint(this, com.wastelanddroid.util.L.t("Что делает кнопка:", "What the button does:")));
             GridLayout gridLayout = new GridLayout(this);
             gridLayout.setColumnCount(2);
             int iIntValue = list.isEmpty() ? 0 : list.get(0).intValue();
@@ -407,7 +407,7 @@ public final class ControlsEditorActivity extends Activity {
             ScrollView scrollView = new ScrollView(this);
             scrollView.addView(gridLayout);
             this.mini.addView(scrollView, new LinearLayout.LayoutParams(-1, Ui.dp(this, 170.0f)));
-            this.mini.addView(Ui.styledButton(this, "Удалить кнопку", new View.OnClickListener() { // from class: com.wastelanddroid.controls.ControlsEditorActivity$$ExternalSyntheticLambda17
+            this.mini.addView(Ui.styledButton(this, com.wastelanddroid.util.L.t("Удалить кнопку", "Delete the button"), new View.OnClickListener() { // from class: com.wastelanddroid.controls.ControlsEditorActivity$$ExternalSyntheticLambda17
                 @Override // android.view.View.OnClickListener
                 public final void onClick(View view) {
                     ControlsEditorActivity.this.lambda$showMini$19(list, view);
@@ -454,7 +454,7 @@ public final class ControlsEditorActivity extends Activity {
     /* JADX INFO: Access modifiers changed from: private */
     public /* synthetic */ void lambda$showMini$18(int i, int i2, List list, String str, View view) {
         if (this.keys.stateOf(Collections.singletonList(Integer.valueOf(i))) != null && i != i2) {
-            Toast.makeText(this, "Такая кнопка уже есть", 0).show();
+            Toast.makeText(this, com.wastelanddroid.util.L.t("Такая кнопка уже есть", "That button already exists"), 0).show();
             return;
         }
         ScreenKey codes = this.keys.setCodes(list, Collections.singletonList(Integer.valueOf(i)));
@@ -479,7 +479,7 @@ public final class ControlsEditorActivity extends Activity {
     private static String shortLabel(String str) {
         int iIndexOf = str.indexOf(8212);
         String strTrim = iIndexOf > 0 ? str.substring(0, iIndexOf).trim() : str;
-        return (!strTrim.toLowerCase().contains("мышь") || iIndexOf <= 0) ? strTrim : str.substring(iIndexOf + 1).trim();
+        return (!strTrim.toLowerCase().contains(com.wastelanddroid.util.L.t("мышь", "mouse")) || iIndexOf <= 0) ? strTrim : str.substring(iIndexOf + 1).trim();
     }
 
     private static float clamp(float f, float f2, float f3) {

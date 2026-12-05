@@ -27,13 +27,13 @@ import java.util.Random;
  */
 public final class LoadingOverlay extends View {
     private static final String[] TIPS = {
-            "Свайп «назад» — панель: цвет и прозрачность кнопок, лимит FPS, чувствительность",
-            "Два пальца на экране — приблизить или отдалить камеру от третьего лица",
-            "В Пип-Бое и меню: тап — выбор, свайп — прокрутка, щипок на карте — масштаб",
-            "Кнопки сами прячутся в меню, диалогах и сюжетных сценах",
-            "Первый запуск дольше обычного: движок собирает шейдеры под ваш GPU",
-            "Сохранения можно загрузить прямо из лаунчера: «Сохранения» → «Загрузить»",
-            "Настройки графики лаунчера действуют на обе игры",
+            com.wastelanddroid.util.L.t("Свайп «назад» — панель: цвет и прозрачность кнопок, лимит FPS, чувствительность", "\"Back\" swipe — panel: button color and opacity, FPS limit, sensitivity"),
+            com.wastelanddroid.util.L.t("Два пальца на экране — приблизить или отдалить камеру от третьего лица", "Two fingers on the screen — zoom the third-person camera in or out"),
+            com.wastelanddroid.util.L.t("В Пип-Бое и меню: тап — выбор, свайп — прокрутка, щипок на карте — масштаб", "In the Pip-Boy and menus: tap — select, swipe — scroll, pinch on the map — zoom"),
+            com.wastelanddroid.util.L.t("Кнопки сами прячутся в меню, диалогах и сюжетных сценах", "Buttons hide themselves in menus, dialogue and story scenes"),
+            com.wastelanddroid.util.L.t("Первый запуск дольше обычного: движок собирает шейдеры под ваш GPU", "The first start takes longer than usual: the engine builds the shaders for your GPU"),
+            com.wastelanddroid.util.L.t("Сохранения можно загрузить прямо из лаунчера: «Сохранения» → «Загрузить»", "Saves can be loaded right from the launcher: \"Saves\" → \"Load\""),
+            com.wastelanddroid.util.L.t("Настройки графики лаунчера действуют на обе игры", "The launcher's graphics settings apply to both games"),
     };
 
     private final boolean fo3;
@@ -199,7 +199,7 @@ public final class LoadingOverlay extends View {
         text.setTextSize(dp(20));
         text.setAlpha(a255);
         int dots = (int) (t * 2.5f) % 4;
-        canvas.drawText("ЗАГРУЗКА" + "....".substring(0, dots), left, barY - dp(14), text);
+        canvas.drawText(com.wastelanddroid.util.L.t("ЗАГРУЗКА", "LOADING") + "....".substring(0, dots), left, barY - dp(14), text);
         small.setTextSize(dp(13));
         small.setAlpha(Math.round(220 * alpha));
         String tip = TIPS[(tipOffset + (int) (t / 5f)) % TIPS.length];

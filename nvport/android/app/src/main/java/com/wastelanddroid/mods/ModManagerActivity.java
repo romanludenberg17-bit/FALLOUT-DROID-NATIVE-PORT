@@ -46,7 +46,7 @@ public final class ModManagerActivity extends Activity {
         this.game = gameDefById;
         String strGameDir = gameDefById.gameDir(this);
         if (strGameDir == null) {
-            Toast.makeText(this, "Сначала выберите папку игры", 1).show();
+            Toast.makeText(this, com.wastelanddroid.util.L.t("Сначала выберите папку игры", "Choose the game folder first"), 1).show();
             finish();
             return;
         }
@@ -59,17 +59,17 @@ public final class ModManagerActivity extends Activity {
         int iDp = Ui.dp(this, 20.0f);
         linearLayoutColumn.setPadding(iDp, Ui.dp(this, 12.0f), iDp, Ui.dp(this, 12.0f));
         LinearLayout linearLayoutRow = Ui.row(this);
-        TextView textViewLabel = Ui.label(this, "МОДЫ | " + this.game.title.toUpperCase());
+        TextView textViewLabel = Ui.label(this, com.wastelanddroid.util.L.t("МОДЫ | ", "MODS |") + this.game.title.toUpperCase());
         textViewLabel.setTextSize(20.0f);
         textViewLabel.setTypeface(Ui.mono(true));
         linearLayoutRow.addView(textViewLabel, Ui.weight());
-        linearLayoutRow.addView(Ui.ghostButton(this, R.drawable.ic_download, "Установить .zip / .7z", new View.OnClickListener() { // from class: com.wastelanddroid.mods.ModManagerActivity$$ExternalSyntheticLambda3
+        linearLayoutRow.addView(Ui.ghostButton(this, R.drawable.ic_download, com.wastelanddroid.util.L.t("Установить .zip / .7z", "Install a .zip / .7z"), new View.OnClickListener() { // from class: com.wastelanddroid.mods.ModManagerActivity$$ExternalSyntheticLambda3
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
                 ModManagerActivity.this.lambda$onCreate$0(view);
             }
         }));
-        linearLayoutRow.addView(Ui.button(this, "Сохранить", new View.OnClickListener() { // from class: com.wastelanddroid.mods.ModManagerActivity$$ExternalSyntheticLambda4
+        linearLayoutRow.addView(Ui.button(this, com.wastelanddroid.util.L.t("Сохранить", "Save"), new View.OnClickListener() { // from class: com.wastelanddroid.mods.ModManagerActivity$$ExternalSyntheticLambda4
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
                 ModManagerActivity.this.lambda$onCreate$1(view);
@@ -78,7 +78,7 @@ public final class ModManagerActivity extends Activity {
         linearLayoutColumn.addView(linearLayoutRow);
         LinearLayout linearLayoutRow2 = Ui.row(this);
         linearLayoutRow2.setGravity(48);
-        LinearLayout linearLayoutCard = Ui.card(this, "Порядок загрузки (сверху вниз)");
+        LinearLayout linearLayoutCard = Ui.card(this, com.wastelanddroid.util.L.t("Порядок загрузки (сверху вниз)", "Load order (top to bottom)"));
         TextView textViewHint = Ui.hint(this, "");
         this.counter = textViewHint;
         linearLayoutCard.addView(textViewHint);
@@ -87,12 +87,12 @@ public final class ModManagerActivity extends Activity {
         linearLayoutCard.addView(linearLayoutColumn2);
         linearLayoutRow2.addView(scroll(linearLayoutCard), new LinearLayout.LayoutParams(0, -1, 1.5f));
         linearLayoutRow2.addView(new View(this), new LinearLayout.LayoutParams(Ui.dp(this, 14.0f), 1));
-        LinearLayout linearLayoutCard2 = Ui.card(this, "Установленные архивы");
+        LinearLayout linearLayoutCard2 = Ui.card(this, com.wastelanddroid.util.L.t("Установленные архивы", "Installed archives"));
         LinearLayout linearLayoutColumn3 = Ui.column(this);
         this.modList = linearLayoutColumn3;
         linearLayoutCard2.addView(linearLayoutColumn3);
-        linearLayoutCard2.addView(Ui.hint(this, "Поддерживаются .zip и .7z (.rar перепакуйте). Установщики FOMOD ставятся автоматически: обязательные файлы и рекомендуемые автором варианты. Реплейсеры тел и одежды — на Snapdragon 7+ Gen 2 и мощнее."));
-        linearLayoutCard2.addView(Ui.hint(this, "Мастер-файлы (.esm) всегда загружаются раньше плагинов (.esp); основная игра и официальные DLC закреплены вверху."));
+        linearLayoutCard2.addView(Ui.hint(this, com.wastelanddroid.util.L.t("Поддерживаются .zip и .7z (.rar перепакуйте). Установщики FOMOD ставятся автоматически: обязательные файлы и рекомендуемые автором варианты. Реплейсеры тел и одежды — на Snapdragon 7+ Gen 2 и мощнее.", ".zip and .7z are supported (repack .rar). FOMOD installers install automatically: the required files and the author's recommended options. Body and clothing replacers — on Snapdragon 7+ Gen 2 and faster.")));
+        linearLayoutCard2.addView(Ui.hint(this, com.wastelanddroid.util.L.t("Мастер-файлы (.esm) всегда загружаются раньше плагинов (.esp); основная игра и официальные DLC закреплены вверху.", "Master files (.esm) always load before plugins (.esp); the main game and the official DLCs are pinned at the top.")));
         linearLayoutRow2.addView(scroll(linearLayoutCard2), new LinearLayout.LayoutParams(0, -1, 1.0f));
         LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(-1, 0, 1.0f);
         layoutParams.topMargin = Ui.dp(this, 10.0f);
@@ -129,7 +129,7 @@ public final class ModManagerActivity extends Activity {
     private void renderPlugins() {
         this.pluginList.removeAllViews();
         int iEnabledCount = this.mm.enabledCount(this.plugins);
-        this.counter.setText("Включено: " + iEnabledCount + " / 255" + (iEnabledCount > 255 ? "  — превышен лимит движка!" : ""));
+        this.counter.setText(com.wastelanddroid.util.L.t("Включено: ", "On:") + iEnabledCount + " / 255" + (iEnabledCount > 255 ? com.wastelanddroid.util.L.t("  — превышен лимит движка!", "  — over the engine's limit!") : ""));
         this.counter.setTextColor(iEnabledCount > 255 ? Ui.RED : Ui.FG_DIM);
         for (int i0 = 0; i0 < this.plugins.size(); i0++) {
             final int i = i0;
@@ -185,7 +185,7 @@ public final class ModManagerActivity extends Activity {
 
     private void renderCounterOnly() {
         int iEnabledCount = this.mm.enabledCount(this.plugins);
-        this.counter.setText("Включено: " + iEnabledCount + " / 255" + (iEnabledCount > 255 ? "  — превышен лимит движка!" : ""));
+        this.counter.setText(com.wastelanddroid.util.L.t("Включено: ", "On:") + iEnabledCount + " / 255" + (iEnabledCount > 255 ? com.wastelanddroid.util.L.t("  — превышен лимит движка!", "  — over the engine's limit!") : ""));
     }
 
     private Button small(int i, View.OnClickListener onClickListener) {
@@ -217,12 +217,12 @@ public final class ModManagerActivity extends Activity {
         this.modList.removeAllViews();
         List<ModManager.InstalledMod> listInstalledMods = this.mm.installedMods();
         if (listInstalledMods.isEmpty()) {
-            this.modList.addView(Ui.hint(this, "Пока ничего не установлено."));
+            this.modList.addView(Ui.hint(this, com.wastelanddroid.util.L.t("Пока ничего не установлено.", "Nothing installed yet.")));
         }
         for (final ModManager.InstalledMod installedMod : listInstalledMods) {
             LinearLayout linearLayoutRow = Ui.row(this);
-            linearLayoutRow.addView(Ui.label(this, installedMod.name + "\n" + installedMod.files.size() + " файлов"), Ui.weight());
-            linearLayoutRow.addView(Ui.styledButton(this, "Удалить", new View.OnClickListener() { // from class: com.wastelanddroid.mods.ModManagerActivity$$ExternalSyntheticLambda1
+            linearLayoutRow.addView(Ui.label(this, installedMod.name + "\n" + installedMod.files.size() + com.wastelanddroid.util.L.t(" файлов", " files")), Ui.weight());
+            linearLayoutRow.addView(Ui.styledButton(this, com.wastelanddroid.util.L.t("Удалить", "Delete"), new View.OnClickListener() { // from class: com.wastelanddroid.mods.ModManagerActivity$$ExternalSyntheticLambda1
                 @Override // android.view.View.OnClickListener
                 public final void onClick(View view) {
                     ModManagerActivity.this.lambda$renderMods$6(installedMod, view);
@@ -234,7 +234,7 @@ public final class ModManagerActivity extends Activity {
 
     /* JADX INFO: Access modifiers changed from: private */
     public /* synthetic */ void lambda$renderMods$6(final ModManager.InstalledMod installedMod, View view) {
-        new AlertDialog.Builder(this).setTitle("Удалить '" + installedMod.name + "'?").setMessage("Файлы мода будут удалены, перезаписанные им файлы — восстановлены.").setPositiveButton("Удалить", new DialogInterface.OnClickListener() { // from class: com.wastelanddroid.mods.ModManagerActivity$$ExternalSyntheticLambda2
+        new AlertDialog.Builder(this).setTitle(com.wastelanddroid.util.L.t("Удалить '", "Delete '") + installedMod.name + "'?").setMessage(com.wastelanddroid.util.L.t("Файлы мода будут удалены, перезаписанные им файлы — восстановлены.", "The mod's files will be deleted, the files it overwrote restored.")).setPositiveButton(com.wastelanddroid.util.L.t("Удалить", "Delete"), new DialogInterface.OnClickListener() { // from class: com.wastelanddroid.mods.ModManagerActivity$$ExternalSyntheticLambda2
             @Override // android.content.DialogInterface.OnClickListener
             public final void onClick(DialogInterface dialogInterface, int i) {
         try {
@@ -245,7 +245,7 @@ public final class ModManagerActivity extends Activity {
             throw new RuntimeException(__e);
         }
     }
-        }).setNegativeButton("Отмена", (DialogInterface.OnClickListener) null).show();
+        }).setNegativeButton(com.wastelanddroid.util.L.t("Отмена", "Cancel"), (DialogInterface.OnClickListener) null).show();
     }
 
     /* JADX INFO: Access modifiers changed from: private */
@@ -253,7 +253,7 @@ public final class ModManagerActivity extends Activity {
         try {
             this.mm.uninstall(installedMod);
         } catch (Exception e) {
-            toast("Ошибка: " + e.getMessage());
+            toast(com.wastelanddroid.util.L.t("Ошибка: ", "Error:") + e.getMessage());
         }
         this.plugins = this.mm.loadPlugins();
         renderPlugins();
@@ -276,7 +276,7 @@ public final class ModManagerActivity extends Activity {
         }
         final Uri data = intent.getData();
         final String strDisplayName = displayName(data);
-        toast("Установка '" + strDisplayName + "'...");
+        toast(com.wastelanddroid.util.L.t("Установка '", "Installing '") + strDisplayName + "'...");
         new Thread(new Runnable() { // from class: com.wastelanddroid.mods.ModManagerActivity$$ExternalSyntheticLambda0
             @Override // java.lang.Runnable
             public final void run() {
@@ -296,9 +296,9 @@ public final class ModManagerActivity extends Activity {
         String result;
         try (InputStream inputStreamOpenInputStream = getContentResolver().openInputStream(uri)) {
             ModManager.InstalledMod installedModInstall = this.mm.install(str, inputStreamOpenInputStream, getCacheDir());
-            result = "Установлено: " + installedModInstall.name + " (" + installedModInstall.files.size() + " файлов)";
+            result = com.wastelanddroid.util.L.t("Установлено: ", "Installed:") + installedModInstall.name + " (" + installedModInstall.files.size() + com.wastelanddroid.util.L.t(" файлов)", " files)");
         } catch (Exception e) {
-            result = "Ошибка установки: " + e.getMessage();
+            result = com.wastelanddroid.util.L.t("Ошибка установки: ", "Install error:") + e.getMessage();
         }
         final String str2 = result;
         runOnUiThread(new Runnable() { // from class: com.wastelanddroid.mods.ModManagerActivity$$ExternalSyntheticLambda5
@@ -351,10 +351,10 @@ public final class ModManagerActivity extends Activity {
         try {
             this.mm.saveOrder(this.plugins);
             if (z) {
-                toast("Порядок загрузки сохранён");
+                toast(com.wastelanddroid.util.L.t("Порядок загрузки сохранён", "Load order saved"));
             }
         } catch (Exception e) {
-            toast("Ошибка сохранения: " + e.getMessage());
+            toast(com.wastelanddroid.util.L.t("Ошибка сохранения: ", "Save error:") + e.getMessage());
         }
         renderPlugins();
     }

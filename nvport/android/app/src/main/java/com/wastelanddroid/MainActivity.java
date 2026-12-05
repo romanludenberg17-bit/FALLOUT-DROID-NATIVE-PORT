@@ -78,7 +78,7 @@ public final class MainActivity extends Activity {
             this.status = new TextView(MainActivity.this);
             this.gear = new ImageView(MainActivity.this);
             this.def = gameDef;
-            Button button = Ui.button(MainActivity.this, R.drawable.ic_play, "ИГРАТЬ", new View.OnClickListener() { // from class: com.wastelanddroid.MainActivity$GameCard$$ExternalSyntheticLambda2
+            Button button = Ui.button(MainActivity.this, R.drawable.ic_play, com.wastelanddroid.util.L.t("ИГРАТЬ", "PLAY"), new View.OnClickListener() { // from class: com.wastelanddroid.MainActivity$GameCard$$ExternalSyntheticLambda2
                 @Override // android.view.View.OnClickListener
                 public final void onClick(View view) {
                     GameCard.this.lambda$new$0(view);
@@ -97,7 +97,7 @@ public final class MainActivity extends Activity {
         View build() {
             LinearLayout linearLayoutColumn = Ui.column(MainActivity.this);
             linearLayoutColumn.addView(this.cover, new LinearLayout.LayoutParams(-1, 0, 1.0f));
-            this.cover.setTagline(this.def == GameDef.FO3 ? "Столичная пустошь | 2277" : "Мохаве | 2281");
+            this.cover.setTagline(this.def == GameDef.FO3 ? com.wastelanddroid.util.L.t("Столичная пустошь | 2277", "Capital Wasteland | 2277") : com.wastelanddroid.util.L.t("Мохаве | 2281", "Mojave | 2281"));
             this.cover.setOnClickListener(new View.OnClickListener() { // from class: com.wastelanddroid.MainActivity$GameCard$$ExternalSyntheticLambda0
                 @Override // android.view.View.OnClickListener
                 public final void onClick(View view) {
@@ -118,7 +118,7 @@ public final class MainActivity extends Activity {
             this.gear.setImageDrawable(Ui.icon(MainActivity.this, R.drawable.ic_settings, Ui.FG, 26.0f));
             this.gear.setScaleType(ImageView.ScaleType.CENTER);
             this.gear.setBackground(new RippleDrawable(ColorStateList.valueOf(Ui.tint(70)), Ui.rounded(Ui.tint(22), Ui.FG_DIM, 12.0f, MainActivity.this), null));
-            this.gear.setContentDescription("Настройки " + this.def.title);
+            this.gear.setContentDescription(com.wastelanddroid.util.L.t("Настройки ", "Settings") + this.def.title);
             this.gear.setOnClickListener(new View.OnClickListener() { // from class: com.wastelanddroid.MainActivity$GameCard$$ExternalSyntheticLambda1
                 @Override // android.view.View.OnClickListener
                 public final void onClick(View view) {
@@ -189,6 +189,7 @@ public final class MainActivity extends Activity {
     @Override // android.app.Activity
     protected void onCreate(Bundle bundle) {
         super.onCreate(bundle);
+        com.wastelanddroid.util.L.init(this);
         Ui.immersive(this);
         this.prefs = Prefs.get(this);
         this.appliedAccent = Ui.accent(this);
@@ -366,7 +367,7 @@ public final class MainActivity extends Activity {
         imageView3.setImageDrawable(Ui.icon(this, R.drawable.ic_settings, Ui.FG, 22.0f));
         imageView3.setScaleType(ImageView.ScaleType.CENTER);
         imageView3.setBackground(Ui.rounded(Ui.tint(22), Ui.FG_DIM, 21.0f, this));
-        imageView3.setContentDescription("Настройки");
+        imageView3.setContentDescription(com.wastelanddroid.util.L.t("Настройки", "Settings"));
         imageView3.setOnClickListener(new View.OnClickListener() { // from class: com.wastelanddroid.MainActivity$$ExternalSyntheticLambda8
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
@@ -416,11 +417,11 @@ public final class MainActivity extends Activity {
         }
         final String strGameDir = gameDef.gameDir(this);
         if (strGameDir == null) {
-            Toast.makeText(this, "Сначала выберите папку игры", 0).show();
+            Toast.makeText(this, com.wastelanddroid.util.L.t("Сначала выберите папку игры", "Choose the game folder first"), 0).show();
             return;
         }
         if (!FalloutEngine.ready(this)) {
-            Toast.makeText(this, "Сначала завершите подготовку — это нужно один раз", 1).show();
+            Toast.makeText(this, com.wastelanddroid.util.L.t("Сначала завершите подготовку — это нужно один раз", "Finish the setup first — it is needed only once"), 1).show();
             open(new Intent(this, (Class<?>) OnboardingActivity.class));
             return;
         }
@@ -479,7 +480,7 @@ public final class MainActivity extends Activity {
             }
         }
         this.prefs.edit().putBoolean(Prefs.LAUNCH_PENDING, false).apply();
-        new AlertDialog.Builder(this).setTitle("Не удалось запустить").setMessage(((FalloutEngine.Prepared.Error) prepared).getMessage()).setPositiveButton("OK", (DialogInterface.OnClickListener) null).show();
+        new AlertDialog.Builder(this).setTitle(com.wastelanddroid.util.L.t("Не удалось запустить", "Could not start")).setMessage(((FalloutEngine.Prepared.Error) prepared).getMessage()).setPositiveButton("OK", (DialogInterface.OnClickListener) null).show();
     }
 
     private void prepareControls(GameDef gameDef) {
@@ -497,12 +498,12 @@ public final class MainActivity extends Activity {
 
     /* JADX INFO: Access modifiers changed from: private */
     public void offerSessionLogs() {
-        new AlertDialog.Builder(this).setTitle("Игра завершилась раньше времени").setMessage("Автозапуск отключён. Отправьте логи последнего запуска — по ним видно причину. Логи всегда доступны в Настройки > Логи.").setPositiveButton("Отправить логи", new DialogInterface.OnClickListener() { // from class: com.wastelanddroid.MainActivity$$ExternalSyntheticLambda1
+        new AlertDialog.Builder(this).setTitle(com.wastelanddroid.util.L.t("Игра завершилась раньше времени", "The game ended early")).setMessage(com.wastelanddroid.util.L.t("Автозапуск отключён. Отправьте логи последнего запуска — по ним видно причину. Логи всегда доступны в Настройки > Логи.", "Autostart is off. Send the logs of the last start — they show the reason. The logs are always in Settings > Logs.")).setPositiveButton(com.wastelanddroid.util.L.t("Отправить логи", "Send the logs"), new DialogInterface.OnClickListener() { // from class: com.wastelanddroid.MainActivity$$ExternalSyntheticLambda1
             @Override // android.content.DialogInterface.OnClickListener
             public final void onClick(DialogInterface dialogInterface, int i) {
                 MainActivity.this.lambda$offerSessionLogs$9(dialogInterface, i);
             }
-        }).setNegativeButton("Закрыть", (DialogInterface.OnClickListener) null).show();
+        }).setNegativeButton(com.wastelanddroid.util.L.t("Закрыть", "Close"), (DialogInterface.OnClickListener) null).show();
     }
 
     /* JADX INFO: Access modifiers changed from: private */
@@ -513,17 +514,17 @@ public final class MainActivity extends Activity {
     /* JADX INFO: Access modifiers changed from: private */
     /* renamed from: showCrash, reason: merged with bridge method [inline-methods] */
     public void lambda$onCreate$1(final String str) {
-        new AlertDialog.Builder(this).setTitle("Прошлый запуск завершился ошибкой").setMessage("Автозапуск отключён до следующего успешного запуска.\n\n" + (str.length() > 1500 ? str.substring(0, 1500) + "..." : str)).setPositiveButton("Отправить отчёт", new DialogInterface.OnClickListener() { // from class: com.wastelanddroid.MainActivity$$ExternalSyntheticLambda9
+        new AlertDialog.Builder(this).setTitle(com.wastelanddroid.util.L.t("Прошлый запуск завершился ошибкой", "The last start ended with an error")).setMessage(com.wastelanddroid.util.L.t("Автозапуск отключён до следующего успешного запуска.\n\n", "Autostart is off until the next successful start.\n\n") + (str.length() > 1500 ? str.substring(0, 1500) + "..." : str)).setPositiveButton(com.wastelanddroid.util.L.t("Отправить отчёт", "Send a report"), new DialogInterface.OnClickListener() { // from class: com.wastelanddroid.MainActivity$$ExternalSyntheticLambda9
             @Override // android.content.DialogInterface.OnClickListener
             public final void onClick(DialogInterface dialogInterface, int i) {
                 MainActivity.this.lambda$showCrash$10(str, dialogInterface, i);
             }
-        }).setNegativeButton("Закрыть", (DialogInterface.OnClickListener) null).show();
+        }).setNegativeButton(com.wastelanddroid.util.L.t("Закрыть", "Close"), (DialogInterface.OnClickListener) null).show();
     }
 
     /* JADX INFO: Access modifiers changed from: private */
     public /* synthetic */ void lambda$showCrash$10(String str, DialogInterface dialogInterface, int i) {
-        startActivity(Intent.createChooser(new Intent("android.intent.action.SEND").setType("text/plain").putExtra("android.intent.extra.SUBJECT", "Fallout Droid: отчёт о вылете").putExtra("android.intent.extra.TEXT", str), "Отправить отчёт"));
+        startActivity(Intent.createChooser(new Intent("android.intent.action.SEND").setType("text/plain").putExtra("android.intent.extra.SUBJECT", com.wastelanddroid.util.L.t("Fallout Droid: отчёт о вылете", "Fallout Droid: crash report")).putExtra("android.intent.extra.TEXT", str), com.wastelanddroid.util.L.t("Отправить отчёт", "Send a report")));
     }
 
     /** After the game's activity ends: if the engine stopped with an error, say why (nvforever.exit + log). */
@@ -543,15 +544,15 @@ public final class MainActivity extends Activity {
                     public void run() {
                         if (isFinishing() || isDestroyed()) return;
                         String text = why.length() > 3000 ? why.substring(0, 3000) + "..." : why;
-                        new AlertDialog.Builder(MainActivity.this).setTitle("Игра закрылась")
+                        new AlertDialog.Builder(MainActivity.this).setTitle(com.wastelanddroid.util.L.t("Игра закрылась", "The game closed"))
                                 .setMessage(text)
-                                .setPositiveButton("Поделиться логом", new DialogInterface.OnClickListener() {
+                                .setPositiveButton(com.wastelanddroid.util.L.t("Поделиться логом", "Share the log"), new DialogInterface.OnClickListener() {
                                     @Override
                                     public void onClick(DialogInterface d, int i) {
                                         SettingsActivity.shareLastLogs(MainActivity.this);
                                     }
                                 })
-                                .setNegativeButton("Закрыть", (DialogInterface.OnClickListener) null).show();
+                                .setNegativeButton(com.wastelanddroid.util.L.t("Закрыть", "Close"), (DialogInterface.OnClickListener) null).show();
                     }
                 });
             }
@@ -616,7 +617,7 @@ public final class MainActivity extends Activity {
 
     /* JADX INFO: Access modifiers changed from: private */
     public void pickGameDir() {
-        Toast.makeText(this, "Выберите папку " + this.pendingGame.title + " — ту, где лежат " + this.pendingGame.exe + " и Data", 1).show();
+        Toast.makeText(this, com.wastelanddroid.util.L.t("Выберите папку ", "Choose the folder") + this.pendingGame.title + com.wastelanddroid.util.L.t(" — ту, где лежат ", " — the one that holds") + this.pendingGame.exe + com.wastelanddroid.util.L.t(" и Data", " and Data"), 1).show();
         startActivityForResult(new Intent("android.intent.action.OPEN_DOCUMENT_TREE"), 1);
     }
 

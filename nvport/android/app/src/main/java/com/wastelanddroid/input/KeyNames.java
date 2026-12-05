@@ -6,9 +6,9 @@ public final class KeyNames {
 
     public static String name(int code) {
         switch (code) {
-            case 272: return "ЛКМ";
-            case 273: return "ПКМ";
-            case 274: return "СКМ";
+            case 272: return com.wastelanddroid.util.L.t("ЛКМ", "LMB");
+            case 273: return com.wastelanddroid.util.L.t("ПКМ", "RMB");
+            case 274: return com.wastelanddroid.util.L.t("СКМ", "MMB");
             case 1: return "Esc";
             case 15: return "Tab";
             case 28: return "Enter";

@@ -147,7 +147,7 @@ public class PipBoyBridge extends WebViewClient {
         }
         if (strSubstring.equals("gfx_auto")) {
             Prefs.get(mainActivity).edit().putBoolean("gfx_auto", true).apply();
-            webView.evaluateJavascript("if(window.showToast)showToast('Графика будет настроена под этот телефон при следующем запуске игры');if(window.__fdFxState)window.__fdFxState({terrain:false,shafts:false,ao:false,clouds:false,haze:false,water:false});", null);
+            webView.evaluateJavascript(com.wastelanddroid.util.L.t("if(window.showToast)showToast('Графика будет настроена под этот телефон при следующем запуске игры');if(window.__fdFxState)window.__fdFxState({terrain:false,shafts:false,ao:false,clouds:false,haze:false,water:false});", "if(window.showToast)showToast('Graphics will be set up for this phone at the next game start');if(window.__fdFxState)window.__fdFxState({terrain:false,shafts:false,ao:false,clouds:false,haze:false,water:false});"), null);
             return true;
         }
         if (strSubstring.startsWith("fx_") && !strSubstring.equals("fx_state")) {
@@ -407,7 +407,7 @@ public class PipBoyBridge extends WebViewClient {
             return handleUrl(url);
         } catch (Exception e) {
             com.wastelanddroid.util.CrashLog.write(this.activity, "bridge", e);
-            android.widget.Toast.makeText(this.activity, "Ошибка: " + e.getMessage(), android.widget.Toast.LENGTH_LONG).show();
+            android.widget.Toast.makeText(this.activity, com.wastelanddroid.util.L.t("Ошибка: ", "Error:") + e.getMessage(), android.widget.Toast.LENGTH_LONG).show();
             return true;
         }
     }

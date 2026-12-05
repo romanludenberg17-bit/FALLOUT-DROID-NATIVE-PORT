@@ -123,19 +123,19 @@ public final class FalloutEngine {
 
     public static Prepared prepare(Context context, GameDef game, File gameDir) {
         if (!supports(game)) {
-            return new Prepared.Error(game.title + " пока не поддерживается нативным движком: "
-                    + "профиль Fallout 3 (Fallout3.esm без FalloutNV.esm) ещё в разработке. "
-                    + "Папку игры можно выбрать заранее — моды и проверка файлов уже работают.");
+            return new Prepared.Error(game.title + com.wastelanddroid.util.L.t(" пока не поддерживается нативным движком: ", " is not supported by the native engine yet:")
+                    + com.wastelanddroid.util.L.t("профиль Fallout 3 (Fallout3.esm без FalloutNV.esm) ещё в разработке. ", "the Fallout 3 profile (Fallout3.esm without FalloutNV.esm) is still in development.")
+                    + com.wastelanddroid.util.L.t("Папку игры можно выбрать заранее — моды и проверка файлов уже работают.", "You can choose the game folder in advance — mods and the file check already work."));
         }
         if (lighterAfterDeath(context)) android.util.Log.w("NVForever", "the last run died for memory or in native code: GPU_SAFE " + Prefs.get(context).getInt(GPU_SAFE, 0));
         try {
             ensureEngineData(context);
         } catch (IOException e) {
-            return new Prepared.Error("Не удалось распаковать данные движка: " + e.getMessage());
+            return new Prepared.Error(com.wastelanddroid.util.L.t("Не удалось распаковать данные движка: ", "Could not unpack the engine data:") + e.getMessage());
         }
         File data = findDataDir(gameDir);
         if (data == null || findChild(data, masterOf(game)) == null) {
-            return new Prepared.Error("В папке " + gameDir + " нет Data/" + masterOf(game));
+            return new Prepared.Error(com.wastelanddroid.util.L.t("В папке ", "In the folder") + gameDir + com.wastelanddroid.util.L.t(" нет Data/", " has no Data/") + masterOf(game));
         }
         File schemas = new File(engineDataDir(context), "schemas");
         SharedPreferences prefs = Prefs.get(context);
@@ -147,7 +147,7 @@ public final class FalloutEngine {
         // *_lang.esp over an English master, which the engine's own guess reads as 1252
         // (names like "Î ìâû"). Latin letters are the same in both, so an English game is safe.
         String phoneLang = java.util.Locale.getDefault().getLanguage();
-        if (phoneLang.equals("ru") || phoneLang.equals("uk") || phoneLang.equals("be") || hasLangPlugin(data)) {
+        if (phoneLang.equals("ru") || phoneLang.equals("uk") || phoneLang.equals("be") || "ru".equals(com.wastelanddroid.util.L.lang()) || hasLangPlugin(data)) {
             args.add("env:NVF_CODE_PAGE=1251");
         }
         // The log: warnings, errors and what the story does; the per-frame render lines
@@ -237,7 +237,11 @@ public final class FalloutEngine {
             chosen = iniFile.isFile() && readText(iniFile).matches("(?s).*\\n\\s*language\\s*=.*");
         } catch (IOException ignored) {
         }
-        if (!chosen && new File(home, "lang/" + lang + ".toml").isFile()) {
+        if (com.wastelanddroid.util.L.chosen(context)) {
+            // The language chosen in the app's setup or Settings: the engine's menus follow it
+            // ("en" is the engine's own English).
+            ini.get("Settings").put("language", com.wastelanddroid.util.L.lang());
+        } else if (!chosen && new File(home, "lang/" + lang + ".toml").isFile()) {
             ini.get("Settings").put("language", lang);
         }
         if (game == GameDef.FO3) {
@@ -308,7 +312,7 @@ public final class FalloutEngine {
             am.getMemoryInfo(mi);
             long freeMb = mi.availMem / (1024 * 1024);
             if (freeMb < 1500) {
-                android.widget.Toast.makeText(activity, "Мало свободной памяти (" + freeMb + " МБ). Закройте другие приложения — иначе игра может вылететь при загрузке.", android.widget.Toast.LENGTH_LONG).show();
+                android.widget.Toast.makeText(activity, com.wastelanddroid.util.L.t("Мало свободной памяти (", "Low free memory (") + freeMb + com.wastelanddroid.util.L.t(" МБ). Закройте другие приложения — иначе игра может вылететь при загрузке.", " MB). Close other apps — otherwise the game may crash while loading."), android.widget.Toast.LENGTH_LONG).show();
             }
         } catch (Exception ignored) {
         }
@@ -1071,15 +1075,15 @@ public final class FalloutEngine {
         if (status.equals("running") || status.isEmpty()) {
             return null;
         } else if (status.startsWith("panic")) {
-            why = "Ошибка движка: " + status.substring(5).trim();
+            why = com.wastelanddroid.util.L.t("Ошибка движка: ", "Engine error:") + status.substring(5).trim();
         } else if (status.startsWith("java")) {
-            why = "Ошибка запуска: " + status.substring(4).trim();
+            why = com.wastelanddroid.util.L.t("Ошибка запуска: ", "Start error:") + status.substring(4).trim();
         } else {
-            why = "Движок завершился с ошибкой (" + status + ").";
+            why = com.wastelanddroid.util.L.t("Движок завершился с ошибкой (", "The engine ended with an error (") + status + ").";
         }
         File base = context.getExternalFilesDir(null);
         String tail = base == null ? "" : tail(new File(base, LOG_FILE), 40);
-        return tail.isEmpty() ? why : why + "\n\nКонец лога:\n" + tail;
+        return tail.isEmpty() ? why : why + com.wastelanddroid.util.L.t("\n\nКонец лога:\n", "\n\nEnd of the log:\n") + tail;
     }
 
     /** The first `max` characters of a file (a long run log's start-up). */
@@ -1097,7 +1101,7 @@ public final class FalloutEngine {
     private static void section(StringBuilder sb, String title, File f, int max) {
         sb.append("\n===== ").append(title);
         if (f == null || !f.isFile()) {
-            sb.append(": нет =====\n");
+            sb.append(com.wastelanddroid.util.L.t(": нет =====\n", ": none =====\n"));
             return;
         }
         sb.append(" (").append(f.getAbsolutePath()).append(") =====\n");
@@ -1206,7 +1210,7 @@ public final class FalloutEngine {
         return new Intent(Intent.ACTION_SEND)
                 .setType("text/plain")
                 .putExtra(Intent.EXTRA_STREAM, uri)
-                .putExtra(Intent.EXTRA_SUBJECT, "Fallout Droid: лог движка")
+                .putExtra(Intent.EXTRA_SUBJECT, com.wastelanddroid.util.L.t("Fallout Droid: лог движка", "Fallout Droid: engine log"))
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
     }
 

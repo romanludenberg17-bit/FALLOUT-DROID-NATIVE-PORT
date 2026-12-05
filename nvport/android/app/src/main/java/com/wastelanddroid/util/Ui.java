@@ -38,7 +38,10 @@ public final class Ui {
     public static int AMBER = Color.rgb(156, 235, 185);
     public static int ON_ACCENT = Color.rgb(12, 18, 12);
     public static final String[] ACCENTS = {"green", "orange", "white"};
-    public static final String[] ACCENT_NAMES = {"Зелёный", "Оранжевый", "Белый"};
+    public static String[] ACCENT_NAMES() {
+        // The language may change while the class is loaded.
+        return new String[]{com.wastelanddroid.util.L.t("Зелёный", "Green"), com.wastelanddroid.util.L.t("Оранжевый", "Orange"), com.wastelanddroid.util.L.t("Белый", "White")};
+    }
     public static final int[] ACCENT_COLORS = {Color.rgb(44, 230, 126), Color.rgb(244, 166, 64), Color.rgb(228, 230, 230)};
     private static Typeface font = Typeface.MONOSPACE;
 

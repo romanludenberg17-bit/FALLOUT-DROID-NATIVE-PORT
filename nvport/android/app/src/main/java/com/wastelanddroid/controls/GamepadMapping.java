@@ -43,10 +43,10 @@ public final class GamepadMapping {
         linkedHashMap.put(107, "R3");
         linkedHashMap.put(108, "Start");
         linkedHashMap.put(109, "Back");
-        linkedHashMap.put(Integer.valueOf(PAD_UP), "Крестовина вверх");
-        linkedHashMap.put(Integer.valueOf(PAD_DOWN), "Крестовина вниз");
-        linkedHashMap.put(Integer.valueOf(PAD_LEFT), "Крестовина влево");
-        linkedHashMap.put(Integer.valueOf(PAD_RIGHT), "Крестовина вправо");
+        linkedHashMap.put(Integer.valueOf(PAD_UP), com.wastelanddroid.util.L.t("Крестовина вверх", "D-pad up"));
+        linkedHashMap.put(Integer.valueOf(PAD_DOWN), com.wastelanddroid.util.L.t("Крестовина вниз", "D-pad down"));
+        linkedHashMap.put(Integer.valueOf(PAD_LEFT), com.wastelanddroid.util.L.t("Крестовина влево", "D-pad left"));
+        linkedHashMap.put(Integer.valueOf(PAD_RIGHT), com.wastelanddroid.util.L.t("Крестовина вправо", "D-pad right"));
     }
 
     public static GamepadMapping defaults() {

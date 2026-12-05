@@ -52,6 +52,11 @@ public class MainActivityTelegram implements FalloutEngine.Progress, Runnable, C
                 Ui.applyAccent(mainActivity);
                 setupScreenKeys(mainActivity);
                 webView.onResume();
+                // The language changed (setup or Settings): the page again in it.
+                if (com.wastelanddroid.util.L.consumeChanged()) {
+                    webView.loadUrl("file:///android_asset/ui/index.html?lang=" + com.wastelanddroid.util.L.lang());
+                    return;
+                }
                 syncToJs(mainActivity, webView);
                 return;
             }
@@ -71,7 +76,9 @@ public class MainActivityTelegram implements FalloutEngine.Progress, Runnable, C
         Ui.applyAccent(mainActivity);
         setupScreenKeys(mainActivity);
         mainActivity.setContentView(webView2);
-        webView2.loadUrl("file:///android_asset/ui/index.html");
+        com.wastelanddroid.util.L.init(mainActivity);
+        com.wastelanddroid.util.L.consumeChanged();
+        webView2.loadUrl("file:///android_asset/ui/index.html?lang=" + com.wastelanddroid.util.L.lang());
     }
 
     public static void extractIcon(MainActivity mainActivity, String str) throws IOException {
@@ -154,7 +161,7 @@ public class MainActivityTelegram implements FalloutEngine.Progress, Runnable, C
         extractIcon(mainActivity, "ctrl_console_tilde.png");
         extractIcon(mainActivity, "ctrl_enter.png");
         extractIcon(mainActivity, "ctrl_grab_z.png");
-        applyLayoutString(mainActivity, "17+0+32+0+31+0+30+0:0.13,0.70,104::WASD::0.88:6:0:1;272:0.90,0.62,76:::ctrl_shoot_lmb.png:0.90:2:0:0;273:0.92,0.34,54:::ctrl_scope_rmb.png:0.85:2:0:0;18:0.75,0.84,54:::ctrl_use_e.png:0.85:2:0:0;28:0.87,0.85,52:::ctrl_enter.png:0.88:2:0:0;57:0.77,0.54,52:::ctrl_jump_space.png:0.85:2:0:0;19:0.64,0.85,48:::ctrl_reload_r.png:0.85:2:0:0;44:0.53,0.85,48:::ctrl_grab_z.png:0.85:2:0:0;47:0.65,0.63,52:::ctrl_vats_v.png:0.88:2:0:0;29:0.06,0.40,48::СКРЫТ.:pip_sneak_ctrl.png:0.82:2:1:1;58:0.06,0.24,44:::ctrl_run_capslock.png:0.78:2:1:0;15:0.94,0.11,52:::ctrl_pipboy_tab.png:0.88:2:0:0;33:0.84,0.11,44:::ctrl_camera_f.png:0.82:2:0:0;1:0.125,0.11,44:::fc_terminal.png:0.85:2:0:0;63:0.20,0.11,42::СОХР.:pip_platinum_chip.png:0.80:2:0:1;67:0.275,0.11,42::ЗАГР.:pip_geck.png:0.80:2:0:1;41:0.745,0.11,42::КОНСОЛЬ:ctrl_console_tilde.png:0.80:2:0:1");
+        applyLayoutString(mainActivity, com.wastelanddroid.util.L.t("17+0+32+0+31+0+30+0:0.13,0.70,104::WASD::0.88:6:0:1;272:0.90,0.62,76:::ctrl_shoot_lmb.png:0.90:2:0:0;273:0.92,0.34,54:::ctrl_scope_rmb.png:0.85:2:0:0;18:0.75,0.84,54:::ctrl_use_e.png:0.85:2:0:0;28:0.87,0.85,52:::ctrl_enter.png:0.88:2:0:0;57:0.77,0.54,52:::ctrl_jump_space.png:0.85:2:0:0;19:0.64,0.85,48:::ctrl_reload_r.png:0.85:2:0:0;44:0.53,0.85,48:::ctrl_grab_z.png:0.85:2:0:0;47:0.65,0.63,52:::ctrl_vats_v.png:0.88:2:0:0;29:0.06,0.40,48::СКРЫТ.:pip_sneak_ctrl.png:0.82:2:1:1;58:0.06,0.24,44:::ctrl_run_capslock.png:0.78:2:1:0;15:0.94,0.11,52:::ctrl_pipboy_tab.png:0.88:2:0:0;33:0.84,0.11,44:::ctrl_camera_f.png:0.82:2:0:0;1:0.125,0.11,44:::fc_terminal.png:0.85:2:0:0;63:0.20,0.11,42::СОХР.:pip_platinum_chip.png:0.80:2:0:1;67:0.275,0.11,42::ЗАГР.:pip_geck.png:0.80:2:0:1;41:0.745,0.11,42::КОНСОЛЬ:ctrl_console_tilde.png:0.80:2:0:1", "17+0+32+0+31+0+30+0:0.13,0.70,104::WASD::0.88:6:0:1;272:0.90,0.62,76:::ctrl_shoot_lmb.png:0.90:2:0:0;273:0.92,0.34,54:::ctrl_scope_rmb.png:0.85:2:0:0;18:0.75,0.84,54:::ctrl_use_e.png:0.85:2:0:0;28:0.87,0.85,52:::ctrl_enter.png:0.88:2:0:0;57:0.77,0.54,52:::ctrl_jump_space.png:0.85:2:0:0;19:0.64,0.85,48:::ctrl_reload_r.png:0.85:2:0:0;44:0.53,0.85,48:::ctrl_grab_z.png:0.85:2:0:0;47:0.65,0.63,52:::ctrl_vats_v.png:0.88:2:0:0;29:0.06,0.40,48::SNEAK:pip_sneak_ctrl.png:0.82:2:1:1;58:0.06,0.24,44:::ctrl_run_capslock.png:0.78:2:1:0;15:0.94,0.11,52:::ctrl_pipboy_tab.png:0.88:2:0:0;33:0.84,0.11,44:::ctrl_camera_f.png:0.82:2:0:0;1:0.125,0.11,44:::fc_terminal.png:0.85:2:0:0;63:0.20,0.11,42::SAVE:pip_platinum_chip.png:0.80:2:0:1;67:0.275,0.11,42::LOAD:pip_geck.png:0.80:2:0:1;41:0.745,0.11,42::CONSOLE:ctrl_console_tilde.png:0.80:2:0:1"));
         sharedPreferences.edit().putBoolean("fd_layout_v1131", true).apply();
     }
 

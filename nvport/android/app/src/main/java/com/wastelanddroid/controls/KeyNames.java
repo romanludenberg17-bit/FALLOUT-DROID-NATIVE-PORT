@@ -13,7 +13,7 @@ public final class KeyNames {
         ArrayList arrayList = new ArrayList();
         ArrayList arrayList2 = new ArrayList();
         int i = 0;
-        Object[][] objArr = {new Object[]{"ЛКМ", 1}, new Object[]{"ПКМ", 2}, new Object[]{"СКМ", 4}, new Object[]{"Пробел", 32}, new Object[]{"Enter", 13}, new Object[]{"Esc", 27}, new Object[]{"Tab", 9}, new Object[]{"Shift", 16}, new Object[]{"Ctrl", 17}, new Object[]{"Alt", 18}, new Object[]{"Caps Lock", 20}, new Object[]{"Backspace", 8}, new Object[]{"Вверх", 38}, new Object[]{"Вниз", 40}, new Object[]{"Влево", 37}, new Object[]{"Вправо", 39}, new Object[]{"`/~ (консоль)", 192}};
+        Object[][] objArr = {new Object[]{com.wastelanddroid.util.L.t("ЛКМ", "LMB"), 1}, new Object[]{com.wastelanddroid.util.L.t("ПКМ", "RMB"), 2}, new Object[]{com.wastelanddroid.util.L.t("СКМ", "MMB"), 4}, new Object[]{com.wastelanddroid.util.L.t("Пробел", "Space"), 32}, new Object[]{"Enter", 13}, new Object[]{"Esc", 27}, new Object[]{"Tab", 9}, new Object[]{"Shift", 16}, new Object[]{"Ctrl", 17}, new Object[]{"Alt", 18}, new Object[]{"Caps Lock", 20}, new Object[]{"Backspace", 8}, new Object[]{com.wastelanddroid.util.L.t("Вверх", "Up"), 38}, new Object[]{com.wastelanddroid.util.L.t("Вниз", "Down"), 40}, new Object[]{com.wastelanddroid.util.L.t("Влево", "Left"), 37}, new Object[]{com.wastelanddroid.util.L.t("Вправо", "Right"), 39}, new Object[]{com.wastelanddroid.util.L.t("`/~ (консоль)", "`/~ (console)"), 192}};
         for (int i2 = 0; i2 < 17; i2++) {
             Object[] objArr2 = objArr[i2];
             arrayList.add((String) objArr2[0]);

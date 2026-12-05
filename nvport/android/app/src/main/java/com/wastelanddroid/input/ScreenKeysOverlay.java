@@ -412,9 +412,9 @@ public class ScreenKeysOverlay extends View {
             lockText.setColor(Color.argb(220, Color.red(tint), Color.green(tint), Color.blue(tint)));
             lockText.setTextSize(dp(18));
             lockText.setTextAlign(Paint.Align.CENTER);
-            canvas.drawText(on ? "ПОВОРОТ…" : "ДЕРЖАТЬ — ПОВЕРНУТЬ ОТВЁРТКУ", w * LOCK_TURN_SHARE / 2f, h * 0.5f, lockText);
+            canvas.drawText(on ? com.wastelanddroid.util.L.t("ПОВОРОТ…", "TURNING…") : com.wastelanddroid.util.L.t("ДЕРЖАТЬ — ПОВЕРНУТЬ ОТВЁРТКУ", "HOLD — TURN THE SCREWDRIVER"), w * LOCK_TURN_SHARE / 2f, h * 0.5f, lockText);
             lockText.setTextSize(dp(13));
-            canvas.drawText("Справа — шпилька", w * (1f + LOCK_TURN_SHARE) / 2f, h * 0.92f, lockText);
+            canvas.drawText(com.wastelanddroid.util.L.t("Справа — шпилька", "Right — the bobby pin"), w * (1f + LOCK_TURN_SHARE) / 2f, h * 0.92f, lockText);
         }
         for (int i = 0; i < keys.size(); i++) {
             ScreenKey k = keys.get(i);
